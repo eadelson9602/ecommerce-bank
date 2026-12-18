@@ -78,6 +78,7 @@
   "paymentApproved": "Payment approved",
   "paymentDeclined": "Payment declined",
   "paymentReference": "Reference",
+  "redirectingIn": "Taking you back to the product in {seconds} s",
   "deliveryStatus": "Delivery status",
   "challenge": "Bank authentication",
   "tryAgain": "Try again",

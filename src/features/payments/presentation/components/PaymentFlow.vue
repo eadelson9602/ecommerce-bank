@@ -19,6 +19,7 @@ import {
 import { usePaymentGateway } from '../composables/payment-ports';
 import type { TokenizedCard } from '../composables/use-card-form';
 import { usePayment, type RestoredPayment } from '../composables/use-payment';
+import { useRedirectCountdown } from '../composables/use-redirect-countdown';
 import '../styles/payment.css';
 import BackdropSheet from './BackdropSheet.vue';
 import CardBrandLogo from './CardBrandLogo.vue';
@@ -70,6 +71,12 @@ const payable = computed(() =>
 const title = computed(() => t(payment.value ? 'resultTitle' : 'summaryTitle'));
 const returnTarget = computed(() =>
   props.productId ? { name: 'product', params: { id: props.productId } } : { name: 'catalog' },
+);
+const approvedOnScreen = computed(
+  () => step.value === 'summary' && payment.value?.status === 'APPROVED',
+);
+const { remaining: redirectIn } = useRedirectCountdown(approvedOnScreen, () =>
+  leave(returnTarget.value),
 );
 
 // El modelo `step` se actualiza recién cuando el padre re-renderiza; por eso el cierre del
@@ -134,7 +141,13 @@ function leave(to: Parameters<typeof router.push>[0]) {
     :subtitle="t('stepPay')"
     @update:visible="onSummaryVisible"
   >
-    <PaymentResult v-if="payment" :payment="payment" :quote="quote" :brand="brand" />
+    <PaymentResult
+      v-if="payment"
+      :payment="payment"
+      :quote="quote"
+      :brand="brand"
+      :redirect-in="redirectIn"
+    />
     <div v-else class="quote-sheet">
       <QuoteSheet :quote="quote" :label="t('summaryTitle')" />
       <div v-if="brand" class="quote-sheet__brand">

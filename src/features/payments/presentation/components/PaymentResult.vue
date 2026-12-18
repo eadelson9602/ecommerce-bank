@@ -13,6 +13,7 @@ const props = defineProps<{
   payment: PaymentView;
   quote: DeliveryQuote;
   brand: CardBrand | null;
+  redirectIn?: number | null;
 }>();
 
 const { t } = useI18n();
@@ -42,6 +43,14 @@ const tone = computed(() => `quote-sheet__status--${paymentStatusTone(props.paym
       role="status"
     >
       {{ t('payBusy') }}
+    </p>
+
+    <p
+      v-if="payment.status === 'APPROVED' && redirectIn"
+      class="quote-sheet__status quote-sheet__status--info"
+      aria-live="polite"
+    >
+      {{ t('redirectingIn', { seconds: redirectIn }) }}
     </p>
 
     <template v-if="payment.threeDsHtml">
