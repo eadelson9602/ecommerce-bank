@@ -38,23 +38,33 @@ describe('createHttpCartGateway', () => {
       'POST /api/checkout-sessions/current/lines': { status: 201, body: cart },
       'PATCH /api/checkout-sessions/current/lines/p1': { status: 200, body: cart },
       'DELETE /api/checkout-sessions/current/lines/p1': { status: 200, body: cart },
+      'PUT /api/checkout-sessions/current/contact': { status: 200, body: cart },
     });
     restore = fake.restore;
     const gateway = createHttpCartGateway('http://api.test');
+    const contact = {
+      email: 'ada@example.com',
+      addressLine: 'Calle 1',
+      city: 'Cali',
+      region: 'Valle',
+    };
 
     await gateway.open();
     await gateway.addLine('p1', 2);
     await gateway.changeLine('p1', 3);
     await gateway.removeLine('p1');
+    await gateway.saveContact(contact);
 
     expect(fake.calls.map((call) => `${call.init.method} ${call.url}`)).toEqual([
       'POST http://api.test/api/checkout-sessions',
       'POST http://api.test/api/checkout-sessions/current/lines',
       'PATCH http://api.test/api/checkout-sessions/current/lines/p1',
       'DELETE http://api.test/api/checkout-sessions/current/lines/p1',
+      'PUT http://api.test/api/checkout-sessions/current/contact',
     ]);
     expect(fake.calls[1]?.init.body).toBe('{"productId":"p1","quantity":2}');
     expect(fake.calls[2]?.init.body).toBe('{"quantity":3}');
+    expect(fake.calls[4]?.init.body).toBe(JSON.stringify(contact));
     expect(fake.calls.every((call) => call.init.credentials === 'include')).toBe(true);
   });
 

@@ -85,6 +85,36 @@ describe('checkout store', () => {
   });
 });
 
+describe('contacto en el store', () => {
+  const contact = {
+    email: 'ada@example.com',
+    addressLine: 'Calle 1',
+    city: 'Cali',
+    region: 'Valle',
+  };
+
+  it('guarda el contacto en el carrito de la sesión', async () => {
+    const { store } = setup();
+
+    await expect(store.dispatch('checkout/saveContact', contact)).resolves.toEqual(
+      cart({ guestEmail: 'ada@example.com' }),
+    );
+    expect(store.state.checkout.cart?.guestEmail).toBe('ada@example.com');
+  });
+
+  it('deja el carrito intacto si el contacto no se guarda', async () => {
+    const { store } = setup({
+      current: [Result.ok(cart({ lines: [line] }))],
+      saveContact: [Result.fail('REJECTED')],
+    });
+
+    await store.dispatch('checkout/load');
+    await expect(store.dispatch('checkout/saveContact', contact)).resolves.toBeNull();
+
+    expect(store.state.checkout).toEqual({ cart: cart({ lines: [line] }), status: 'ready' });
+  });
+});
+
 describe('useCheckout', () => {
   it('expone el carrito, el conteo de unidades y las acciones', async () => {
     const { store, calls } = setup({
@@ -102,7 +132,8 @@ describe('useCheckout', () => {
     await checkout.add({ productId: 'p3', quantity: 1 });
     await checkout.setQuantity({ productId: 'p3', quantity: 2 });
     await checkout.remove('p3');
+    await checkout.saveContact({ email: 'a@b.co', addressLine: 'x', city: 'y', region: 'z' });
 
-    expect(calls).toEqual(['current', 'add p3 1', 'change p3 2', 'remove p3']);
+    expect(calls).toEqual(['current', 'add p3 1', 'change p3 2', 'remove p3', 'contact a@b.co']);
   });
 });

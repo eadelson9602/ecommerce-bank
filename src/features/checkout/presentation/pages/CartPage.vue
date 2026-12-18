@@ -106,6 +106,7 @@ function remove(line: CheckoutLine) {
           <span class="cart-page__summary-label">{{ t('subtotal') }}</span>
           <span class="cart-page__summary-value">{{ money(cart.productSubtotalInCents) }}</span>
         </div>
+        <Button as="router-link" :to="{ name: 'checkout' }" :label="t('continueCheckout')" />
       </aside>
     </template>
   </section>

@@ -3,6 +3,8 @@ import type { CatalogImage } from '@/features/catalog';
 export const MIN_UNITS = 1;
 export const MAX_UNITS = 10;
 
+export type ShippingMethod = 'URBAN' | 'NATIONAL' | 'EXPRESS';
+
 export interface CheckoutLine {
   productId: string;
   name: string;
@@ -16,6 +18,11 @@ export interface CheckoutCart {
   id: string;
   lines: CheckoutLine[];
   productSubtotalInCents: number;
+  guestEmail: string | null;
+  addressLine: string | null;
+  city: string | null;
+  region: string | null;
+  shippingMethod: ShippingMethod | null;
 }
 
 export function isValidQuantity(quantity: number): boolean {

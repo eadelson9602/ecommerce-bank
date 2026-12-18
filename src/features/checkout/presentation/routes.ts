@@ -6,4 +6,9 @@ export const checkoutRoutes: RouteRecordRaw[] = [
     name: 'cart',
     component: () => import('./pages/CartPage.vue'),
   },
+  {
+    path: '/checkout',
+    name: 'checkout',
+    component: () => import('./pages/CheckoutPage.vue'),
+  },
 ];

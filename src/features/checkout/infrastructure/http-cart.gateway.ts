@@ -39,6 +39,8 @@ export function createHttpCartGateway(apiBase: string): CartGateway {
       }),
     removeLine: (productId) =>
       call(`${LINES}/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
+    saveContact: (contact) =>
+      call(`${SESSIONS}/current/contact`, { method: 'PUT', body: JSON.stringify(contact) }),
   };
 }
 
