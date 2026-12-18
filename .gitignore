@@ -1,5 +1,7 @@
 # Tests
 coverage
+playwright-report
+test-results
 
 # Build
 dist
