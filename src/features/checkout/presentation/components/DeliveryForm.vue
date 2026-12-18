@@ -63,6 +63,12 @@ async function review() {
     <p>{{ t('freeShippingHint') }}</p>
     <Message v-if="quoting" severity="info" :closable="false">{{ t('quoteBusy') }}</Message>
     <Message v-if="failed" severity="error" :closable="false">{{ t('quoteFailed') }}</Message>
-    <Button type="submit" :label="t('seeSummary')" :loading="quoting" :disabled="quoting" />
+    <Button
+      type="submit"
+      :label="t('payWithCard')"
+      icon="pi pi-credit-card"
+      :loading="quoting"
+      :disabled="quoting"
+    />
   </form>
 </template>

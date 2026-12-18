@@ -20,17 +20,19 @@ afterEach(() => {
 function setup(replies: Parameters<typeof fakePaymentGateway>[0] = {}) {
   const fake = fakePaymentGateway(replies);
   const approvals: PaymentView[] = [];
+  const changes: PaymentView[] = [];
   const payment = usePayment(fake.gateway, {
     newKey: () => 'key-12345',
     intervalMs: 1000,
+    onPaymentChange: (view) => changes.push(view),
     onApproved: (view) => approvals.push(view),
   });
-  return { ...fake, approvals, payment };
+  return { ...fake, approvals, changes, payment };
 }
 
 describe('usePayment', () => {
   it('cobra y avisa cuando sale aprobado de una vez', async () => {
-    const { payment, calls, approvals } = setup({ charge: [Result.ok(approved)] });
+    const { payment, calls, approvals, changes } = setup({ charge: [Result.ok(approved)] });
 
     await payment.pay(tokens);
 
@@ -38,6 +40,7 @@ describe('usePayment', () => {
     expect(payment.payment.value).toEqual(approved);
     expect(payment.busy.value).toBe(false);
     expect(approvals).toEqual([approved]);
+    expect(changes).toEqual([approved]);
   });
 
   it('consulta el estado mientras está pendiente y deja de hacerlo al cerrarse', async () => {
@@ -54,6 +57,21 @@ describe('usePayment', () => {
     await jest.advanceTimersByTimeAsync(5000);
 
     expect(calls).toEqual(['charge tok_1 key-12345', 'status ref-1', 'status ref-1']);
+    expect(approvals).toEqual([approved]);
+    expect(payment.busy.value).toBe(false);
+  });
+
+  it('rehidrata un pago pendiente tras F5 y reanuda la consulta hasta cerrarlo', async () => {
+    const { payment, calls, approvals } = setup({
+      status: [Result.ok(approved)],
+    });
+
+    payment.hydrate({ reference: 'ref-1', status: 'PENDING', amountInCents: 2_840_000 });
+    payment.hydrate({ reference: 'ref-1', status: 'PENDING', amountInCents: 2_840_000 });
+    expect(payment.busy.value).toBe(true);
+
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(calls).toEqual(['status ref-1']);
     expect(approvals).toEqual([approved]);
     expect(payment.busy.value).toBe(false);
   });
@@ -97,7 +115,9 @@ describe('usePayment', () => {
 
     expect(calls).toEqual(['charge tok_1 key-12345']);
   });
+});
 
+describe('usePayment resiliencia de red y ciclo de vida', () => {
   it('tolera consultas fallidas sueltas y se rinde tras varias seguidas', async () => {
     const miss = Result.fail('PAYMENT_ERROR' as const);
     const { payment, calls } = setup({

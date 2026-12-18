@@ -52,6 +52,16 @@ watch(
           <span class="quote-sheet__label">{{ t('paymentReference') }}</span>
           <span class="quote-sheet__value">{{ order.reference }}</span>
         </p>
+        <div v-if="order.delivery" class="quote-sheet__row">
+          <span class="quote-sheet__label">{{ t('deliveryStatus') }}</span>
+          <span class="quote-sheet__value">{{ order.delivery.status }}</span>
+        </div>
+        <div v-if="order.delivery?.addressLine" class="quote-sheet__row">
+          <span class="quote-sheet__label">{{ t('address') }}</span>
+          <span class="quote-sheet__value">
+            {{ order.delivery.addressLine }}, {{ order.delivery.city }}
+          </span>
+        </div>
         <div class="quote-sheet__total">
           <span class="quote-sheet__total-label">{{ t('total') }}</span>
           <span class="quote-sheet__total-value">

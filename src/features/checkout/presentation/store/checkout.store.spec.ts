@@ -3,7 +3,7 @@ import { createApp } from 'vue';
 import { createStore } from 'vuex';
 
 import { Result } from '@/shared/domain/result';
-import { cart, fakeCartGateway, quote } from '@test/fake-cart-gateway';
+import { cart, fakeCartGateway, quote, transaction } from '@test/fake-cart-gateway';
 
 import type { CheckoutLine } from '../../domain/cart';
 import { useCheckout } from '../composables/use-checkout';
@@ -28,8 +28,29 @@ describe('checkout store', () => {
     expect(store.state.checkout).toEqual({
       cart: cart({ lines: [line] }),
       quote: null,
+      transaction: null,
       status: 'ready',
     });
+  });
+
+  it('rehidrata la transacción pendiente y la cotización tras un F5', async () => {
+    const withShipping = cart({
+      lines: [line],
+      addressLine: 'Calle 1',
+      city: 'Cali',
+      region: 'Valle',
+      shippingMethod: 'URBAN',
+    });
+    const { store, calls } = setup({
+      current: [Result.ok(withShipping)],
+      latestPayment: [Result.ok(transaction())],
+    });
+
+    await store.dispatch('checkout/load');
+
+    expect(calls).toEqual(['current', 'latestPayment', 'delivery URBAN Calle 1']);
+    expect(store.state.checkout.transaction).toEqual(transaction());
+    expect(store.state.checkout.quote).toEqual(quote());
   });
 
   it('queda listo sin carrito cuando no hay sesión, y en error si el API cae', async () => {
@@ -60,7 +81,7 @@ describe('checkout store', () => {
     await store.dispatch('checkout/load');
     await store.dispatch('checkout/add', { productId: 'p1', quantity: 1 });
 
-    expect(calls).toEqual(['current', 'add p1 1']);
+    expect(calls).toEqual(['current', 'latestPayment', 'add p1 1']);
   });
 
   it('relee el carrito y marca el error si un cambio falla', async () => {
@@ -74,10 +95,11 @@ describe('checkout store', () => {
       store.dispatch('checkout/setQuantity', { productId: 'p1', quantity: 3 }),
     ).resolves.toBeNull();
 
-    expect(calls).toEqual(['current', 'change p1 3', 'current']);
+    expect(calls).toEqual(['current', 'latestPayment', 'change p1 3', 'current', 'latestPayment']);
     expect(store.state.checkout).toEqual({
       cart: cart({ lines: [line] }),
       quote: null,
+      transaction: null,
       status: 'error',
     });
   });
@@ -122,12 +144,13 @@ describe('contacto en el store', () => {
     expect(store.state.checkout).toEqual({
       cart: cart({ lines: [line] }),
       quote: null,
+      transaction: null,
       status: 'ready',
     });
   });
 });
 
-describe('entrega en el store', () => {
+describe('entrega y transacción en el store', () => {
   // El store muta el carrito que recibe; cada prueba arma el suyo.
   const withAddress = () =>
     cart({ lines: [line], addressLine: 'Calle 1', city: 'Cali', region: 'Valle' });
@@ -138,7 +161,7 @@ describe('entrega en el store', () => {
     await store.dispatch('checkout/load');
     await expect(store.dispatch('checkout/quoteDelivery', 'NATIONAL')).resolves.toEqual(quote());
 
-    expect(calls).toEqual(['current', 'delivery NATIONAL Calle 1']);
+    expect(calls).toEqual(['current', 'latestPayment', 'delivery NATIONAL Calle 1']);
     expect(store.state.checkout.quote).toEqual(quote());
     expect(store.state.checkout.cart?.shippingMethod).toBe('NATIONAL');
   });
@@ -169,17 +192,25 @@ describe('entrega en el store', () => {
     expect(down.store.state.checkout.cart?.shippingMethod).toBeNull();
   });
 
-  it('acepta una cotización aunque no haya carrito cargado', () => {
+  it('acepta una cotización aunque no haya carrito y registra o limpia transacciones', async () => {
     const { store } = setup();
 
     store.commit('checkout/quoted', { method: 'URBAN', quote: quote() });
+    await store.dispatch('checkout/recordTransaction', transaction({ status: 'APPROVED' }));
+    expect(store.state.checkout).toEqual({
+      cart: null,
+      quote: quote(),
+      transaction: transaction({ status: 'APPROVED' }),
+      status: 'idle',
+    });
 
-    expect(store.state.checkout).toEqual({ cart: null, quote: quote(), status: 'idle' });
+    await store.dispatch('checkout/clearTransaction');
+    expect(store.state.checkout.transaction).toBeNull();
   });
 });
 
 describe('useCheckout', () => {
-  it('expone el carrito, el conteo de unidades y las acciones', async () => {
+  it('expone el carrito, la transacción, el conteo de unidades y las acciones', async () => {
     const { store, calls } = setup({
       current: [Result.ok(cart({ lines: [line, { ...line, productId: 'p2', quantity: 3 }] }))],
     });
@@ -192,6 +223,10 @@ describe('useCheckout', () => {
     expect(checkout.units.value).toBe(5);
     expect(checkout.status.value).toBe('ready');
     expect(checkout.cart.value?.id).toBe('s1');
+    await checkout.recordTransaction(transaction());
+    expect(checkout.transaction.value).toEqual(transaction());
+    await checkout.clearTransaction();
+    expect(checkout.transaction.value).toBeNull();
     await checkout.add({ productId: 'p3', quantity: 1 });
     await checkout.setQuantity({ productId: 'p3', quantity: 2 });
     await checkout.remove('p3');
@@ -199,6 +234,13 @@ describe('useCheckout', () => {
     expect(checkout.quote.value).toBeNull();
     await checkout.quoteDelivery('URBAN');
 
-    expect(calls).toEqual(['current', 'add p3 1', 'change p3 2', 'remove p3', 'contact a@b.co']);
+    expect(calls).toEqual([
+      'current',
+      'latestPayment',
+      'add p3 1',
+      'change p3 2',
+      'remove p3',
+      'contact a@b.co',
+    ]);
   });
 });

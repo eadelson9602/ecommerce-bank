@@ -115,4 +115,16 @@ describe('plantillas del pago', () => {
     expect(input('card-cvv')).toMatch(/autocomplete="off"/);
     expect(input('card-number')).toMatch(/autocomplete="off"/);
   });
+
+  it('el resumen corre en un Backdrop accesible y muestra logos SVG de Visa y Mastercard', () => {
+    const backdrop = source('BackdropSheet.vue');
+    const logo = source('CardBrandLogo.vue');
+    const flow = source('PaymentFlow.vue');
+
+    expect(backdrop).toContain('role="dialog"');
+    expect(backdrop).toContain('aria-modal="true"');
+    expect(flow).toContain('<BackdropSheet');
+    expect(logo).toContain('#1a1f71');
+    expect(logo).toContain('#eb001b');
+  });
 });

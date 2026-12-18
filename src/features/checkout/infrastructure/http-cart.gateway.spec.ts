@@ -24,6 +24,31 @@ describe('createHttpCartGateway', () => {
     await expect(createHttpCartGateway('').current()).resolves.toEqual(Result.ok(cart));
   });
 
+  it('consulta el último cobro de la sesión y maneja ausencia o error', async () => {
+    restore = installFakeFetch({ '/api/checkout-sessions/current/payment': noSession }).restore;
+    await expect(createHttpCartGateway('').latestPayment()).resolves.toEqual(Result.ok(null));
+    restore();
+
+    const payment = {
+      reference: 'ref-1',
+      status: 'PENDING' as const,
+      amountInCents: 2_840_000,
+      productId: 'p1',
+    };
+    restore = installFakeFetch({
+      '/api/checkout-sessions/current/payment': { status: 200, body: { payment } },
+    }).restore;
+    await expect(createHttpCartGateway('').latestPayment()).resolves.toEqual(Result.ok(payment));
+    restore();
+
+    restore = installFakeFetch({
+      '/api/checkout-sessions/current/payment': { status: 500, body: {} },
+    }).restore;
+    await expect(createHttpCartGateway('').latestPayment()).resolves.toEqual(
+      Result.fail('UNAVAILABLE'),
+    );
+  });
+
   it('propaga la caída del API al leer el carrito', async () => {
     restore = installFakeFetch({
       '/api/checkout-sessions/current': { status: 500, body: {} },
@@ -31,7 +56,9 @@ describe('createHttpCartGateway', () => {
 
     await expect(createHttpCartGateway('').current()).resolves.toEqual(Result.fail('UNAVAILABLE'));
   });
+});
 
+describe('createHttpCartGateway mutaciones y entregas', () => {
   it('abre la sesión y cambia líneas con el método y el cuerpo esperados', async () => {
     const fake = installFakeFetch({
       'POST /api/checkout-sessions': { status: 201, body: cart },
