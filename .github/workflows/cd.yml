@@ -1,0 +1,85 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-front-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Construir y publicar SPA
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AWS_ENABLED: ${{ secrets.AWS_ROLE_ARN != '' && vars.SPA_BUCKET != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Pruebas
+        run: npm run test:cov
+
+      - name: Typecheck y build
+        run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: spa-dist
+          path: dist
+          retention-days: 14
+
+      - name: Configurar AWS
+        if: env.AWS_ENABLED == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      # Los assets llevan hash en el nombre: caché inmutable y sin borrar los anteriores, para que
+      # una pestaña abierta con la versión previa siga cargando sus chunks diferidos.
+      - name: Publicar en S3
+        if: env.AWS_ENABLED == 'true'
+        run: |
+          aws s3 sync dist/assets "s3://${{ vars.SPA_BUCKET }}/assets/" \
+            --cache-control 'public, max-age=31536000, immutable'
+          aws s3 sync dist "s3://${{ vars.SPA_BUCKET }}/" --delete --exclude 'assets/*' \
+            --cache-control 'no-cache'
+
+      - name: Invalidar CloudFront
+        if: env.AWS_ENABLED == 'true' && vars.SPA_DISTRIBUTION_ID != ''
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.SPA_DISTRIBUTION_ID }}" \
+            --paths '/*'
+
+      - name: Resumen
+        run: |
+          {
+            echo "### SPA"
+            echo "- VITE_API_BASE: \`${{ vars.VITE_API_BASE || '(mismo origen)' }}\`"
+            if [ "$AWS_ENABLED" = 'true' ]; then
+              echo "- Publicada en \`s3://${{ vars.SPA_BUCKET }}\`"
+            else
+              echo "- Sin AWS_ROLE_ARN o SPA_BUCKET: solo se generó el artefacto \`spa-dist\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
