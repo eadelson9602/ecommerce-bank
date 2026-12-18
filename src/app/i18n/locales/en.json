@@ -32,5 +32,21 @@
   "cartLoading": "Loading the cart.",
   "cartError": "We could not save the cart.",
   "remove": "Remove",
-  "subtotal": "Subtotal"
+  "subtotal": "Subtotal",
+  "continueCheckout": "Continue",
+  "editCart": "Edit cart",
+  "orderTitle": "Your order",
+  "checkoutTitle": "Checkout",
+  "checkoutNeedsCart": "Add a product to the cart first.",
+  "stepContact": "Information",
+  "stepDelivery": "Shipping",
+  "stepPay": "Payment",
+  "email": "Email",
+  "address": "Address",
+  "city": "City",
+  "region": "Region",
+  "guestContinue": "Continue",
+  "contactFailed": "We could not save the email and address.",
+  "checkoutSaved": "Done. We will continue with {email}.",
+  "editContact": "Edit details"
 }

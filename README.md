@@ -4,7 +4,7 @@ SPA del checkout en Vue 3 + Vite. El API vive en el repo `ecommerce-bank-back`.
 
 La UI usa PrimeVue 4 con el preset `Atelier` sobre Aura (`src/app/theme/primevue.ts`) y Tailwind CSS 4 con `tailwindcss-primeui`. Los tokens Material 3 y el shell viven en `src/app/styles/shell.css`; cada feature trae sus estilos en `presentation/styles` y los carga con su ruta.
 
-El estado está en Vuex 4, con un módulo por feature: `catalog`, `checkout` y `session`. No se persiste en el navegador. El idioma es español por defecto e inglés, y la elección queda en la cookie `locale`.
+El estado está en Vuex 4, con un módulo por feature: `catalog` y `checkout`. No se persiste en el navegador: el carrito y el contacto viven en la sesión de checkout del API, atada a una cookie, y se rearman al recargar. La compra es como invitado; no hay cuentas de cliente. El idioma es español por defecto e inglés, y la elección queda en la cookie `locale`.
 
 ## Arquitectura
 

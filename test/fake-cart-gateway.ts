@@ -2,7 +2,17 @@ import type { CartError, CartGateway, CheckoutCart } from '@/features/checkout';
 import { Result } from '@/shared/domain/result';
 
 export function cart(overrides: Partial<CheckoutCart> = {}): CheckoutCart {
-  return { id: 's1', lines: [], productSubtotalInCents: 0, ...overrides };
+  return {
+    id: 's1',
+    lines: [],
+    productSubtotalInCents: 0,
+    guestEmail: null,
+    addressLine: null,
+    city: null,
+    region: null,
+    shippingMethod: null,
+    ...overrides,
+  };
 }
 
 type Reply<T> = Result<T, CartError>;
@@ -36,6 +46,10 @@ export function fakeCartGateway(
     removeLine: (productId) => {
       calls.push(`remove ${productId}`);
       return next('removeLine', Result.ok(cart()));
+    },
+    saveContact: (contact) => {
+      calls.push(`contact ${contact.email}`);
+      return next('saveContact', Result.ok(cart({ guestEmail: contact.email })));
     },
   };
   return { gateway, calls };

@@ -13,7 +13,7 @@ describe('createAppStore', () => {
   it('registra un módulo por feature con su estado inicial', () => {
     const store = createAppStore();
 
-    expect(Object.keys(store.state).sort()).toEqual(['catalog', 'checkout', 'session']);
+    expect(Object.keys(store.state).sort()).toEqual(['catalog', 'checkout']);
     expect(store.state.catalog).toEqual({ products: [], loadedAt: null, status: 'idle' });
     expect(store.state.checkout).toEqual({ cart: null, status: 'idle' });
   });

@@ -32,5 +32,21 @@
   "cartLoading": "Cargando el carrito.",
   "cartError": "No pudimos guardar el carrito.",
   "remove": "Quitar",
-  "subtotal": "Subtotal"
+  "subtotal": "Subtotal",
+  "continueCheckout": "Continuar",
+  "editCart": "Editar carrito",
+  "orderTitle": "Tu pedido",
+  "checkoutTitle": "Checkout",
+  "checkoutNeedsCart": "Primero agrega un producto al carrito.",
+  "stepContact": "Datos",
+  "stepDelivery": "Envío",
+  "stepPay": "Pago",
+  "email": "Correo",
+  "address": "Dirección",
+  "city": "Ciudad",
+  "region": "Departamento",
+  "guestContinue": "Continuar",
+  "contactFailed": "No pudimos guardar el correo y la dirección.",
+  "checkoutSaved": "Listo. Seguimos con {email}.",
+  "editContact": "Editar datos"
 }

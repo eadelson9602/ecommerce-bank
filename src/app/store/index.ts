@@ -10,12 +10,10 @@ import {
   createHttpCartGateway,
   type CheckoutState,
 } from '@/features/checkout';
-import { sessionStore, type SessionState } from '@/features/session';
 
 export interface RootState {
   catalog: CatalogState;
   checkout: CheckoutState;
-  session: SessionState;
 }
 
 export interface AppStoreOptions {
@@ -30,7 +28,6 @@ export function createAppStore({ apiBase = '', strict = false }: AppStoreOptions
     modules: {
       catalog: createCatalogStore(createHttpCatalogRepository(apiBase)),
       checkout: createCheckoutStore(createHttpCartGateway(apiBase)),
-      session: sessionStore,
     },
   });
 }

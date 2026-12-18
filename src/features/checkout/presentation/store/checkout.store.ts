@@ -9,8 +9,10 @@ import {
   removeLine,
   type LineInput,
 } from '../../application/cart-use-cases';
+import { saveContact } from '../../application/save-contact';
 import type { CheckoutCart } from '../../domain/cart';
 import type { CartGateway } from '../../domain/cart.gateway';
+import type { CheckoutContact } from '../../domain/contact';
 
 export interface CheckoutState {
   cart: CheckoutCart | null;
@@ -67,6 +69,13 @@ export function createCheckoutStore(gateway: CartGateway): Module<CheckoutState,
       },
       async remove(context, productId: string) {
         return settle(context, await removeLine(gateway, productId));
+      },
+      // El fallo del contacto lo muestra el formulario; el carrito sigue siendo válido.
+      async saveContact({ commit }, contact: CheckoutContact) {
+        const result = await saveContact(gateway, contact);
+        if (!result.ok) return null;
+        commit('ready', result.value);
+        return result.value;
       },
     },
   };

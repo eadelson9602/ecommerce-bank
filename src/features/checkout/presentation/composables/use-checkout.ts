@@ -3,6 +3,7 @@ import { useStore } from 'vuex';
 
 import type { LineInput } from '../../application/cart-use-cases';
 import { unitCount, type CheckoutCart } from '../../domain/cart';
+import type { CheckoutContact } from '../../domain/contact';
 import type { CheckoutState } from '../store/checkout.store';
 
 type CartAction = Promise<CheckoutCart | null>;
@@ -19,5 +20,7 @@ export function useCheckout() {
     add: (input: LineInput) => store.dispatch('checkout/add', input) as CartAction,
     setQuantity: (input: LineInput) => store.dispatch('checkout/setQuantity', input) as CartAction,
     remove: (productId: string) => store.dispatch('checkout/remove', productId) as CartAction,
+    saveContact: (contact: CheckoutContact) =>
+      store.dispatch('checkout/saveContact', contact) as CartAction,
   };
 }
