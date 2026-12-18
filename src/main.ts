@@ -1,3 +1,5 @@
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
 import PrimeVue from 'primevue/config';
 import { createApp } from 'vue';
 
