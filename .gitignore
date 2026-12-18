@@ -1,0 +1,31 @@
+# Tests
+coverage
+
+# Build
+dist
+dist-ssr
+
+# Node dependencies
+node_modules
+
+# Caches
+.eslintcache
+*.tsbuildinfo
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.fleet
+.DS_Store
+
+# Local env files
+.env
+.env.*
+!.env.example
+*.local

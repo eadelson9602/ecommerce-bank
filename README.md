@@ -1,0 +1,75 @@
+# Ecommerce Bank
+
+SPA del checkout en Vue 3 + Vite. El API vive en el repo `ecommerce-bank-back`.
+
+El estado está en Vuex 4, con un módulo por feature: `catalog`, `checkout` y `session`. No se persiste en el navegador. El idioma es español por defecto e inglés, y la elección queda en la cookie `locale`.
+
+## Arquitectura
+
+Hexagonal, organizada por features. Cada feature es un contexto con sus propias capas:
+
+```text
+src/
+  main.ts                 arranque: store, router e i18n
+  app/                    composición de la aplicación
+    App.vue, layouts/     shell y selector de idioma
+    pages/                páginas que no pertenecen a una feature
+    router/               rutas con carga diferida
+    store/                store raíz que registra los módulos de cada feature
+    i18n/                 vue-i18n, idioma inicial y cookie `locale`
+    styles/
+  features/<feature>/
+    domain/               modelos, reglas y puertos. Sin Vue ni Vuex
+    application/          casos de uso que devuelven `Result`. Solo dependen del dominio
+    infrastructure/       adaptadores de los puertos (HTTP al API)
+    presentation/         páginas, componentes y módulo Vuex
+    index.ts              API pública de la feature
+  shared/
+    domain/result.ts      `Result` para Railway Oriented Programming
+    infrastructure/http/  cliente JSON con credenciales hacia el API
+```
+
+ESLint hace cumplir los límites:
+
+- El dominio no importa capas externas ni `vue`, `vuex`, `vue-router` o `vue-i18n`.
+- Application no importa `infrastructure` ni `presentation`, ni el framework.
+- Una feature no importa `src/app` y solo usa otra feature por su `index.ts`.
+- `src/shared` no depende de `src/app` ni de las features.
+
+## Cómo iniciar
+
+Requisito: Node.js `>=22.23.4` (`.nvmrc`).
+
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
+
+La app escucha en `http://localhost:3000`. Con `VITE_API_BASE` vacío, Vite reenvía `/api` y `/media` a `http://127.0.0.1:3001`. Otro destino se define con `API_PROXY_TARGET`.
+
+```bash
+npm run build      # vue-tsc + build de producción en dist/
+npm run preview
+```
+
+## Calidad
+
+| Comando             | Qué hace                                                        |
+| ------------------- | --------------------------------------------------------------- |
+| `npm run lint`      | ESLint con Prettier, reglas de Vue y límites de la arquitectura |
+| `npm run format`    | Prettier sobre `src` y `test`                                   |
+| `npm run typecheck` | `vue-tsc` sobre la app y la config de Vite                      |
+| `npm test`          | Jest                                                            |
+| `npm run test:cov`  | Cobertura. Falla si alguna métrica no supera el 80 %            |
+
+Cada función tiene como máximo 100 líneas de código y cada archivo 500. Las pruebas viven junto al código como `*.spec.ts`. Jest no compila SFC: las rutas perezosas resuelven a `test/stubs/component.ts`.
+
+## Git
+
+Husky instala dos hooks al correr `npm install`:
+
+- `pre-commit`: lint-staged formatea y corrige lo que va al commit, y luego corre `npm test`.
+- `commit-msg`: commitlint exige Conventional Commits (`tipo: descripción`, en español, sin punto final) y elimina la línea `Co-authored-by: Grok Build` si aparece.
+
+El repositorio es de evaluación. `package.json` queda en `private` y `UNLICENSED`.

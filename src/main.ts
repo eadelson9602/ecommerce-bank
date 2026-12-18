@@ -1,0 +1,17 @@
+import { createApp } from 'vue';
+
+import App from './app/App.vue';
+import { createAppI18n } from './app/i18n';
+import { applyLocale, readLocale } from './app/i18n/locale';
+import { createAppRouter } from './app/router';
+import { createAppStore, storeKey } from './app/store';
+import './app/styles/shell.css';
+
+const locale = readLocale(document.cookie, navigator.languages);
+applyLocale(document, locale);
+
+createApp(App)
+  .use(createAppStore(import.meta.env.DEV), storeKey)
+  .use(createAppRouter())
+  .use(createAppI18n(locale))
+  .mount('#app');
