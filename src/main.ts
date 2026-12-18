@@ -10,7 +10,9 @@ import { createAppStore } from './app/store';
 import { primeVueOptions } from './app/theme/primevue';
 import {
   CARD_TOKENIZER,
+  ORDER_TRACKER,
   createHttpCardTokenizer,
+  createHttpOrderTracker,
   createHttpPaymentGateway,
   PAYMENT_GATEWAY,
 } from './features/payments';
@@ -27,4 +29,5 @@ createApp(App)
   .use(PrimeVue, primeVueOptions)
   .provide(CARD_TOKENIZER, createHttpCardTokenizer(apiBase))
   .provide(PAYMENT_GATEWAY, createHttpPaymentGateway(apiBase))
+  .provide(ORDER_TRACKER, createHttpOrderTracker(apiBase))
   .mount('#app');

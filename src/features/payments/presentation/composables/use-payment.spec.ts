@@ -58,6 +58,17 @@ describe('usePayment', () => {
     expect(payment.busy.value).toBe(false);
   });
 
+  it('mantiene el token de seguimiento aunque la consulta lo traiga vacío', async () => {
+    const { payment } = setup({
+      status: [Result.ok(paymentView({ status: 'APPROVED', trackingToken: null }))],
+    });
+
+    await payment.pay(tokens);
+    await jest.advanceTimersByTimeAsync(1000);
+
+    expect(payment.payment.value).toEqual(approved);
+  });
+
   it('no avisa aprobación de un rechazo', async () => {
     const declined = paymentView({ status: 'DECLINED' });
     const { payment, approvals } = setup({ charge: [Result.ok(declined)] });

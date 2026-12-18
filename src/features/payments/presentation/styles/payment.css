@@ -176,3 +176,14 @@
   align-items: center;
   gap: var(--md-sys-spacing);
 }
+
+.order-page {
+  display: grid;
+  gap: calc(var(--md-sys-spacing) * 3);
+  width: min(560px, 100%);
+  margin-inline: auto;
+}
+
+.order-page > .p-button {
+  justify-self: start;
+}

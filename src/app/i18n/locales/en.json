@@ -79,5 +79,11 @@
   "challenge": "Bank authentication",
   "tryAgain": "Try again",
   "buyAgain": "Shop again",
-  "outOfStock": "There is not enough stock to complete the purchase"
+  "outOfStock": "There is not enough stock to complete the purchase",
+  "tracking": "Track this purchase",
+  "trackingTitle": "Purchase tracking",
+  "orderLoading": "Looking up the purchase…",
+  "orderMissing": "We could not find that purchase.",
+  "orderForbidden": "This link does not grant access to the purchase.",
+  "orderUnavailable": "We could not look up the purchase. Try again."
 }
