@@ -9,13 +9,16 @@ import {
   removeLine,
   type LineInput,
 } from '../../application/cart-use-cases';
+import { quoteDelivery } from '../../application/quote-delivery';
 import { saveContact } from '../../application/save-contact';
-import type { CheckoutCart } from '../../domain/cart';
+import type { CheckoutCart, ShippingMethod } from '../../domain/cart';
 import type { CartGateway } from '../../domain/cart.gateway';
 import type { CheckoutContact } from '../../domain/contact';
+import type { DeliveryQuote } from '../../domain/delivery';
 
 export interface CheckoutState {
   cart: CheckoutCart | null;
+  quote: DeliveryQuote | null;
   status: 'idle' | 'ready' | 'error';
 }
 
@@ -48,14 +51,20 @@ export function createCheckoutStore(gateway: CartGateway): Module<CheckoutState,
 
   return {
     namespaced: true,
-    state: () => ({ cart: null, status: 'idle' }),
+    state: () => ({ cart: null, quote: null, status: 'idle' }),
     mutations: {
+      // Un carrito nuevo invalida la cotización: cambió lo que se cobra o a dónde se envía.
       ready(state, cart: CheckoutCart | null) {
         state.cart = cart;
+        state.quote = null;
         state.status = 'ready';
       },
       failed(state) {
         state.status = 'error';
+      },
+      quoted(state, { method, quote }: { method: ShippingMethod; quote: DeliveryQuote }) {
+        if (state.cart) state.cart.shippingMethod = method;
+        state.quote = quote;
       },
     },
     actions: {
@@ -75,6 +84,13 @@ export function createCheckoutStore(gateway: CartGateway): Module<CheckoutState,
         const result = await saveContact(gateway, contact);
         if (!result.ok) return null;
         commit('ready', result.value);
+        return result.value;
+      },
+      async quoteDelivery({ state, commit }, method: ShippingMethod) {
+        if (!state.cart) return null;
+        const result = await quoteDelivery(gateway, state.cart, method);
+        if (!result.ok) return null;
+        commit('quoted', { method, quote: result.value });
         return result.value;
       },
     },

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import Button from 'primevue/button';
-import Message from 'primevue/message';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+
+import { PaymentFlow, type PaymentStep } from '@/features/payments';
 
 import type { CheckoutCart } from '../../domain/cart';
 import {
@@ -12,8 +13,10 @@ import {
   hasContact,
   initialPhase,
   type CheckoutPhase,
+  type FormPhase,
 } from '../../domain/contact';
 import ContactForm from '../components/ContactForm.vue';
+import DeliveryForm from '../components/DeliveryForm.vue';
 import OrderAside from '../components/OrderAside.vue';
 import { useCheckout } from '../composables/use-checkout';
 import '../styles/cart.css';
@@ -21,9 +24,11 @@ import '../styles/checkout.css';
 
 const { t } = useI18n();
 const checkout = useCheckout();
-const { cart, status } = checkout;
+const { cart, quote, status } = checkout;
 const contact = ref(emptyContact());
-const phase = ref<CheckoutPhase>('contact');
+const formPhase = ref<FormPhase>('contact');
+const paymentStep = ref<PaymentStep | null>(null);
+const phase = computed<CheckoutPhase>(() => paymentStep.value ?? formPhase.value);
 const saved = ref(false);
 const saving = ref(false);
 const failed = ref(false);
@@ -38,17 +43,17 @@ function fill(next: CheckoutCart | null) {
     contact.value[key] ||= stored[key];
   }
   saved.value = hasContact(next);
-  if (phase.value === 'contact') phase.value = initialPhase(next);
+  if (formPhase.value === 'contact') formPhase.value = initialPhase(next);
 }
 
 function goContact() {
   if (!canLeavePhase(phase.value)) return;
-  phase.value = 'contact';
+  formPhase.value = 'contact';
   failed.value = false;
 }
 
 function goDelivery() {
-  if (saved.value && canLeavePhase(phase.value)) phase.value = 'delivery';
+  if (saved.value && canLeavePhase(phase.value)) formPhase.value = 'delivery';
 }
 
 async function submit() {
@@ -59,7 +64,7 @@ async function submit() {
   saving.value = false;
   failed.value = next === null;
   saved.value = next !== null;
-  phase.value = next ? 'delivery' : 'contact';
+  formPhase.value = next ? 'delivery' : 'contact';
 }
 </script>
 
@@ -129,13 +134,12 @@ async function submit() {
             :disabled="!canLeavePhase(phase)"
             @click="goContact"
           />
-          <Message severity="success" :closable="false">
-            {{ t('checkoutSaved', { email: cart.guestEmail }) }}
-          </Message>
+          <DeliveryForm v-show="phase === 'delivery'" @quoted="paymentStep = 'card'" />
         </template>
       </template>
     </div>
 
     <OrderAside v-if="cart && cart.lines.length" :cart="cart" />
+    <PaymentFlow v-if="quote" v-model:step="paymentStep" :quote="quote" />
   </section>
 </template>

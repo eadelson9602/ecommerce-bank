@@ -2,8 +2,9 @@ import { computed } from 'vue';
 import { useStore } from 'vuex';
 
 import type { LineInput } from '../../application/cart-use-cases';
-import { unitCount, type CheckoutCart } from '../../domain/cart';
+import { unitCount, type CheckoutCart, type ShippingMethod } from '../../domain/cart';
 import type { CheckoutContact } from '../../domain/contact';
+import type { DeliveryQuote } from '../../domain/delivery';
 import type { CheckoutState } from '../store/checkout.store';
 
 type CartAction = Promise<CheckoutCart | null>;
@@ -13,6 +14,7 @@ export function useCheckout() {
   const cart = computed(() => store.state.checkout.cart);
   return {
     cart,
+    quote: computed(() => store.state.checkout.quote),
     status: computed(() => store.state.checkout.status),
     lines: computed(() => cart.value?.lines ?? []),
     units: computed(() => unitCount(cart.value)),
@@ -22,5 +24,7 @@ export function useCheckout() {
     remove: (productId: string) => store.dispatch('checkout/remove', productId) as CartAction,
     saveContact: (contact: CheckoutContact) =>
       store.dispatch('checkout/saveContact', contact) as CartAction,
+    quoteDelivery: (method: ShippingMethod) =>
+      store.dispatch('checkout/quoteDelivery', method) as Promise<DeliveryQuote | null>,
   };
 }

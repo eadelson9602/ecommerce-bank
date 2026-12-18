@@ -7,7 +7,8 @@ export interface CheckoutContact {
   region: string;
 }
 
-export type CheckoutPhase = 'contact' | 'delivery' | 'card' | 'summary';
+export type FormPhase = 'contact' | 'delivery';
+export type CheckoutPhase = FormPhase | 'card' | 'summary';
 
 // Mismos límites que valida el API; así el formulario no manda datos que van a volver con 400.
 const MAX_LENGTH: Record<keyof CheckoutContact, number> = {
@@ -53,7 +54,7 @@ export function hasContact(cart: CheckoutCart | null): boolean {
 }
 
 // Al volver al checkout con los datos ya guardados se salta directo a la entrega.
-export function initialPhase(cart: CheckoutCart | null): CheckoutPhase {
+export function initialPhase(cart: CheckoutCart | null): FormPhase {
   return hasContact(cart) ? 'delivery' : 'contact';
 }
 
