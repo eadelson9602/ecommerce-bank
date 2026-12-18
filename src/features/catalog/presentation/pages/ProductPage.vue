@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import Button from 'primevue/button';
+import SelectButton from 'primevue/selectbutton';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 
+import { useCheckout } from '@/features/checkout';
 import { formatCop } from '@/shared/presentation/format-cop';
 
-import { isSoldOut, stockMessageKey, type CatalogProduct } from '../../domain/product';
+import {
+  isSoldOut,
+  quantityOptions,
+  stockMessageKey,
+  type CatalogProduct,
+} from '../../domain/product';
 import ProductPhoto from '../components/ProductPhoto.vue';
 import { useCatalog } from '../composables/use-catalog';
 import { useImagePreload } from '../composables/use-image-preload';
@@ -16,11 +24,25 @@ const props = defineProps<{ id: string }>();
 
 const { t, locale } = useI18n();
 const catalog = useCatalog();
+const checkout = useCheckout();
+const router = useRouter();
 const view = ref<'loading' | ProductView['status']>('loading');
 const product = ref<CatalogProduct | null>(null);
 const price = computed(() =>
   product.value ? formatCop(product.value.priceInCents, locale.value) : '',
 );
+const quantity = ref(1);
+const adding = ref(false);
+const quantities = computed(() => quantityOptions(product.value?.availableUnits ?? 0));
+const cartStatus = checkout.status;
+
+async function addToCart() {
+  if (!product.value) return;
+  adding.value = true;
+  const cart = await checkout.add({ productId: product.value.id, quantity: quantity.value });
+  adding.value = false;
+  if (cart) await router.push({ name: 'cart' });
+}
 
 useImagePreload(() => product.value?.image);
 
@@ -29,6 +51,7 @@ watch(() => props.id, loadProduct, { immediate: true });
 async function loadProduct() {
   view.value = 'loading';
   product.value = null;
+  quantity.value = 1;
   const result = await catalog.product(props.id);
   view.value = result.status;
   product.value = result.status === 'ready' ? result.product : null;
@@ -88,6 +111,35 @@ function stock(item: CatalogProduct): string {
         </header>
 
         <p class="product-page__desc">{{ product.description }}</p>
+
+        <form class="cart-form product-page__cart" @submit.prevent="addToCart">
+          <div class="product-page__qty">
+            <span id="qty-label" class="product-page__qty-label">{{ t('quantity') }}</span>
+            <SelectButton
+              v-model="quantity"
+              class="qty-picks"
+              :options="quantities"
+              option-label="label"
+              option-value="value"
+              option-disabled="disabled"
+              :allow-empty="false"
+              aria-labelledby="qty-label"
+            />
+          </div>
+          <Button
+            type="submit"
+            :label="t('addToCart')"
+            :loading="adding"
+            :disabled="adding || isSoldOut(product)"
+          />
+          <p
+            v-if="cartStatus === 'error'"
+            class="product-page__status product-page__status--error"
+            role="alert"
+          >
+            {{ t('cartError') }}
+          </p>
+        </form>
       </div>
     </div>
   </article>

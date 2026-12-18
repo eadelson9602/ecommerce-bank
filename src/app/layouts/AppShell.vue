@@ -1,13 +1,20 @@
 <script setup lang="ts">
+import Button from 'primevue/button';
 import SelectButton from 'primevue/selectbutton';
+import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { appLocales, applyLocale, isAppLocale } from '@/app/i18n/locale';
 import { useAppStore } from '@/app/store';
+import { useCheckout } from '@/features/checkout';
 
 const { t, locale } = useI18n();
 const store = useAppStore();
 const modules = Object.keys(store.state).sort().join(' ');
+const checkout = useCheckout();
+const units = checkout.units;
+
+onMounted(() => void checkout.load());
 
 const locales = appLocales.map((code) => ({ label: code.toUpperCase(), value: code }));
 
@@ -42,6 +49,15 @@ function choose(code: string) {
           :aria-label="t('language')"
           @update:model-value="choose"
         />
+        <Button
+          as="router-link"
+          :to="{ name: 'cart' }"
+          :label="t('cartPill')"
+          :badge="String(units)"
+          badge-severity="danger"
+          rounded
+          :aria-label="t('cartLink', { count: units })"
+        />
       </div>
     </header>
     <main class="shell__main">
@@ -52,6 +68,7 @@ function choose(code: string) {
         <nav class="shell__foot-nav" :aria-label="t('shop')">
           <p class="eyebrow">{{ t('shop') }}</p>
           <RouterLink to="/">{{ t('catalogTitle') }}</RouterLink>
+          <RouterLink :to="{ name: 'cart' }">{{ t('cartTitle') }}</RouterLink>
         </nav>
         <div>
           <p class="eyebrow">{{ t('shipping') }}</p>

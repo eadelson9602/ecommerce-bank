@@ -20,5 +20,17 @@
   "stockMany": "{count} disponibles",
   "stockEmpty": "Agotado",
   "backToCatalog": "Volver al catálogo",
-  "productMissing": "Ese producto no está en el catálogo."
+  "productMissing": "Ese producto no está en el catálogo.",
+  "addToCart": "Agregar",
+  "quantity": "Cantidad",
+  "quantityLess": "Una unidad menos",
+  "quantityMore": "Una unidad más",
+  "cartPill": "Carrito",
+  "cartLink": "Carrito ({count})",
+  "cartTitle": "Bolsa",
+  "cartEmpty": "El carrito está vacío.",
+  "cartLoading": "Cargando el carrito.",
+  "cartError": "No pudimos guardar el carrito.",
+  "remove": "Quitar",
+  "subtotal": "Subtotal"
 }

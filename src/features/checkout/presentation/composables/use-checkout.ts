@@ -1,0 +1,23 @@
+import { computed } from 'vue';
+import { useStore } from 'vuex';
+
+import type { LineInput } from '../../application/cart-use-cases';
+import { unitCount, type CheckoutCart } from '../../domain/cart';
+import type { CheckoutState } from '../store/checkout.store';
+
+type CartAction = Promise<CheckoutCart | null>;
+
+export function useCheckout() {
+  const store = useStore<{ checkout: CheckoutState }>();
+  const cart = computed(() => store.state.checkout.cart);
+  return {
+    cart,
+    status: computed(() => store.state.checkout.status),
+    lines: computed(() => cart.value?.lines ?? []),
+    units: computed(() => unitCount(cart.value)),
+    load: () => store.dispatch('checkout/load') as CartAction,
+    add: (input: LineInput) => store.dispatch('checkout/add', input) as CartAction,
+    setQuantity: (input: LineInput) => store.dispatch('checkout/setQuantity', input) as CartAction,
+    remove: (productId: string) => store.dispatch('checkout/remove', productId) as CartAction,
+  };
+}
