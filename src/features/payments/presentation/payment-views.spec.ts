@@ -135,6 +135,7 @@ describe('PaymentResult, CardModal, PaymentFlow y OrderPage', () => {
     );
     payBtn?.click();
     await flushPromises();
+    expect(document.body.textContent).toContain('Te llevamos al producto en 8 s');
 
     const backBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Volver al producto'),
