@@ -6,7 +6,7 @@ import InputText from 'primevue/inputtext';
 import Message from 'primevue/message';
 import { useI18n } from 'vue-i18n';
 
-import { useCardTokenizer } from '../composables/card-tokenizer';
+import { useCardTokenizer } from '../composables/payment-ports';
 import { cardErrorKey, useCardForm, type TokenizedCard } from '../composables/use-card-form';
 
 const open = defineModel<boolean>('open', { required: true });
