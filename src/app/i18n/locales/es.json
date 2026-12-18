@@ -79,5 +79,11 @@
   "challenge": "Autenticación del banco",
   "tryAgain": "Intentar de nuevo",
   "buyAgain": "Volver a comprar",
-  "outOfStock": "No hay stock suficiente para completar la compra"
+  "outOfStock": "No hay stock suficiente para completar la compra",
+  "tracking": "Seguir esta compra",
+  "trackingTitle": "Seguimiento de la compra",
+  "orderLoading": "Consultando la compra…",
+  "orderMissing": "No encontramos esa compra.",
+  "orderForbidden": "Este enlace no permite ver la compra.",
+  "orderUnavailable": "No pudimos consultar la compra. Intenta de nuevo."
 }

@@ -5,6 +5,7 @@ import {
   canRetry,
   failureMessageKey,
   isPaymentFinal,
+  mergePaymentView,
   paymentStatusMessageKey,
   paymentStatusTone,
   type PaymentStatus,
@@ -43,6 +44,18 @@ describe('pago', () => {
       true,
       true,
     ]);
+  });
+
+  it('conserva el token de seguimiento del cobro cuando la consulta lo trae vacío', () => {
+    const charged = { ...payment('PENDING'), trackingToken: 'track-1' };
+    const polled = { ...payment('APPROVED'), trackingToken: null };
+    const other = { ...polled, reference: 'ref-2' };
+    const renewed = { ...polled, trackingToken: 'track-2' };
+
+    expect(mergePaymentView(charged, polled)).toEqual({ ...polled, trackingToken: 'track-1' });
+    expect(mergePaymentView(charged, other)).toBe(other);
+    expect(mergePaymentView(charged, renewed)).toBe(renewed);
+    expect(mergePaymentView(null, polled)).toBe(polled);
   });
 
   it('traduce cada falla del cobro', () => {

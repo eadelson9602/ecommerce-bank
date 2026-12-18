@@ -129,6 +129,18 @@ function leave(to: Parameters<typeof router.push>[0]) {
 
     <template #footer>
       <div v-if="payment" class="quote-sheet__actions">
+        <Button
+          v-if="payment.trackingToken"
+          :label="t('tracking')"
+          text
+          @click="
+            leave({
+              name: 'order',
+              params: { reference: payment.reference },
+              query: { token: payment.trackingToken },
+            })
+          "
+        />
         <Button :label="t('backToCatalog')" text @click="leave({ name: 'catalog' })" />
         <Button v-if="canRetry(payment)" :label="t('tryAgain')" outlined @click="retry" />
         <Button

@@ -27,6 +27,13 @@ export function failureMessageKey(failure: PayFailure): string {
   return FAILURE_KEYS[failure];
 }
 
+// El token de seguimiento solo viene en la respuesta del cobro; el API guarda su hash y las
+// consultas de estado lo traen vacío. Se conserva mientras sea el mismo cobro.
+export function mergePaymentView(previous: PaymentView | null, next: PaymentView): PaymentView {
+  if (next.trackingToken || previous?.reference !== next.reference) return next;
+  return { ...next, trackingToken: previous.trackingToken };
+}
+
 export function isPaymentFinal(status: PaymentStatus): boolean {
   return status !== 'PENDING';
 }

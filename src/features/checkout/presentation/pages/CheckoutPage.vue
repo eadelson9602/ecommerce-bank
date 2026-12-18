@@ -3,6 +3,7 @@ import Button from 'primevue/button';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import { useCatalog } from '@/features/catalog';
 import { PaymentFlow, type PaymentStep } from '@/features/payments';
 
 import type { DeliveryQuote } from '../../domain/delivery';
@@ -26,6 +27,7 @@ import '../styles/checkout.css';
 
 const { t } = useI18n();
 const checkout = useCheckout();
+const catalog = useCatalog();
 const { cart, quote, status } = checkout;
 const contact = ref(emptyContact());
 const formPhase = ref<FormPhase>('contact');
@@ -67,7 +69,10 @@ function goDelivery() {
   if (saved.value && canLeavePhase(phase.value)) formPhase.value = 'delivery';
 }
 
+// La compra aprobada cierra la sesión y descuenta stock: se rearma el carrito y el catálogo
+// vuelve a pedirse para no mostrar existencias viejas.
 async function onApproved() {
+  catalog.invalidate();
   await checkout.load();
 }
 

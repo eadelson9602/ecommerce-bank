@@ -2,7 +2,7 @@ import { computed, getCurrentScope, onScopeDispose, ref } from 'vue';
 
 import { chargeCheckout } from '../../application/charge-checkout';
 import type { CardTokens } from '../../domain/card-tokenizer';
-import type { PayFailure, PaymentView } from '../../domain/payment';
+import { mergePaymentView, type PayFailure, type PaymentView } from '../../domain/payment';
 import type { PaymentGateway } from '../../domain/payment.gateway';
 
 export interface PaymentOptions {
@@ -41,7 +41,7 @@ export function usePayment(
   }
 
   async function settle(next: PaymentView): Promise<void> {
-    payment.value = next;
+    payment.value = mergePaymentView(payment.value, next);
     if (next.status === 'PENDING') {
       timer ??= setInterval(() => void refresh(), intervalMs);
       return;
