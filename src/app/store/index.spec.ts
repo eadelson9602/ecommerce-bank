@@ -15,7 +15,7 @@ describe('createAppStore', () => {
 
     expect(Object.keys(store.state).sort()).toEqual(['catalog', 'checkout']);
     expect(store.state.catalog).toEqual({ products: [], loadedAt: null, status: 'idle' });
-    expect(store.state.checkout).toEqual({ cart: null, status: 'idle' });
+    expect(store.state.checkout).toEqual({ cart: null, quote: null, status: 'idle' });
   });
 
   it('conecta el catálogo y el carrito al API configurado', async () => {

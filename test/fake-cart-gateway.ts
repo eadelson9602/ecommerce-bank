@@ -1,4 +1,4 @@
-import type { CartError, CartGateway, CheckoutCart } from '@/features/checkout';
+import type { CartError, CartGateway, CheckoutCart, DeliveryQuote } from '@/features/checkout';
 import { Result } from '@/shared/domain/result';
 
 export function cart(overrides: Partial<CheckoutCart> = {}): CheckoutCart {
@@ -11,6 +11,16 @@ export function cart(overrides: Partial<CheckoutCart> = {}): CheckoutCart {
     city: null,
     region: null,
     shippingMethod: null,
+    ...overrides,
+  };
+}
+
+export function quote(overrides: Partial<DeliveryQuote> = {}): DeliveryQuote {
+  return {
+    productSubtotalInCents: 1_850_000,
+    baseFeeInCents: 0,
+    shippingInCents: 990_000,
+    totalInCents: 2_840_000,
     ...overrides,
   };
 }
@@ -50,6 +60,10 @@ export function fakeCartGateway(
     saveContact: (contact) => {
       calls.push(`contact ${contact.email}`);
       return next('saveContact', Result.ok(cart({ guestEmail: contact.email })));
+    },
+    saveDelivery: (request) => {
+      calls.push(`delivery ${request.shippingMethod} ${request.addressLine}`);
+      return next('saveDelivery', Result.ok(quote()));
     },
   };
   return { gateway, calls };

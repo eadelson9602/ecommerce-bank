@@ -3,6 +3,7 @@ import { apiJson, apiStatus } from '@/shared/infrastructure/http/api-client';
 
 import type { CheckoutCart } from '../domain/cart';
 import type { CartError, CartGateway } from '../domain/cart.gateway';
+import type { DeliveryQuote } from '../domain/delivery';
 
 const SESSIONS = '/api/checkout-sessions';
 const LINES = `${SESSIONS}/current/lines`;
@@ -15,9 +16,12 @@ export function cartError(error: unknown): CartError {
 }
 
 export function createHttpCartGateway(apiBase: string): CartGateway {
-  async function call(path: string, init?: RequestInit): Promise<Result<CheckoutCart, CartError>> {
+  async function call<T = CheckoutCart>(
+    path: string,
+    init?: RequestInit,
+  ): Promise<Result<T, CartError>> {
     try {
-      return Result.ok(await apiJson<CheckoutCart>(apiBase, path, init));
+      return Result.ok(await apiJson<T>(apiBase, path, init));
     } catch (error) {
       return Result.fail(cartError(error));
     }
@@ -41,6 +45,11 @@ export function createHttpCartGateway(apiBase: string): CartGateway {
       call(`${LINES}/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
     saveContact: (contact) =>
       call(`${SESSIONS}/current/contact`, { method: 'PUT', body: JSON.stringify(contact) }),
+    saveDelivery: (request) =>
+      call<DeliveryQuote>(`${SESSIONS}/current/delivery`, {
+        method: 'PUT',
+        body: JSON.stringify(request),
+      }),
   };
 }
 

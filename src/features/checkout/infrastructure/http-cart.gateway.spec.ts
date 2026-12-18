@@ -68,6 +68,30 @@ describe('createHttpCartGateway', () => {
     expect(fake.calls.every((call) => call.init.credentials === 'include')).toBe(true);
   });
 
+  it('guarda la entrega y devuelve la cotización', async () => {
+    const quote = {
+      productSubtotalInCents: 1_850_000,
+      baseFeeInCents: 0,
+      shippingInCents: 990_000,
+      totalInCents: 2_840_000,
+    };
+    const fake = installFakeFetch({
+      'PUT /api/checkout-sessions/current/delivery': { status: 200, body: quote },
+    });
+    restore = fake.restore;
+    const request = {
+      shippingMethod: 'URBAN' as const,
+      addressLine: 'Calle 1',
+      city: 'Cali',
+      region: 'Valle',
+    };
+
+    await expect(createHttpCartGateway('').saveDelivery(request)).resolves.toEqual(
+      Result.ok(quote),
+    );
+    expect(fake.calls[0]?.init.body).toBe(JSON.stringify(request));
+  });
+
   it('distingue la sesión vencida de un rechazo', async () => {
     restore = installFakeFetch({
       'POST /api/checkout-sessions/current/lines': noSession,
