@@ -70,6 +70,19 @@ npm run preview
 
 Cada función tiene como máximo 100 líneas de código y cada archivo 500. Las pruebas viven junto al código como `*.spec.ts`. Jest no compila SFC: las rutas perezosas resuelven a `test/stubs/component.ts`.
 
+### Cobertura
+
+`npm run test:cov`: 36 suites y 151 pruebas.
+
+| Área                    | Sentencias  | Ramas       | Funciones   | Líneas      |
+| ----------------------- | ----------- | ----------- | ----------- | ----------- |
+| `src/app`               | 100 %       | 92.31 %     | 100 %       | 100 %       |
+| `src/features/catalog`  | 100 %       | 100 %       | 100 %       | 100 %       |
+| `src/features/checkout` | 100 %       | 100 %       | 100 %       | 100 %       |
+| `src/features/payments` | 99.21 %     | 97.93 %     | 96.92 %     | 99.03 %     |
+| `src/shared`            | 100 %       | 100 %       | 100 %       | 100 %       |
+| **Total**               | **99.62 %** | **98.68 %** | **98.85 %** | **99.55 %** |
+
 ## Seguridad (OWASP Top 10)
 
 | Riesgo                                      | Control en la SPA                                                                                                                                | Dónde se comprueba                                          |
@@ -80,6 +93,17 @@ Cada función tiene como máximo 100 líneas de código y cada archivo 500. Las 
 | A04 Diseño inseguro                         | La feature de pagos no importa Vuex: tarjeta y tokens nunca entran al store. El caso de uso corta cualquier token con forma de número de tarjeta | ESLint `no-restricted-imports`, `charge-checkout.spec.ts`   |
 | A08 Integridad                              | Cada intento de cobro lleva su `Idempotency-Key` para que un reenvío no cobre dos veces                                                          | `payments/security.spec.ts`                                 |
 | A09 Registro                                | `no-console` en `src`: nada del comprador termina en la consola                                                                                  | ESLint                                                      |
+
+## Despliegue
+
+La SPA se publica en S3 detrás de CloudFront. El stack `spa-cdn` vive en `ecommerce-bank-back/infra`: sirve `/api/*` desde el mismo dominio, así la cookie de sesión es de primer origen, y reescribe a `index.html` toda ruta sin extensión, incluidas `/products/:id` y `/orders/:reference`.
+
+| Workflow | Cuándo                  | Qué hace                                                                                                                 |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `ci.yml` | push a `main` y cada PR | Auditoría, formato, ESLint, cobertura y build                                                                            |
+| `cd.yml` | push a `main` o manual  | Pruebas, build, artefacto `spa-dist`, sync a S3 (assets inmutables, `index.html` sin caché) e invalidación de CloudFront |
+
+El CD publica solo si el repositorio tiene el secret `AWS_ROLE_ARN` (rol asumido por OIDC) y la variable `SPA_BUCKET`. Variables opcionales: `SPA_DISTRIBUTION_ID`, `AWS_REGION` y `VITE_API_BASE`, que queda vacía cuando el API se sirve en el mismo dominio. Dependabot revisa npm cada semana y las actions cada mes.
 
 ## Git
 
