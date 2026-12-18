@@ -2,10 +2,21 @@ import type { Result } from '@/shared/domain/result';
 
 import type { PaymentStatus } from './payment';
 
+export interface TrackedDelivery {
+  id: string;
+  reference: string;
+  status: string;
+  addressLine: string | null;
+  city: string | null;
+  region: string | null;
+  shippingMethod: string | null;
+}
+
 export interface TrackedOrder {
   reference: string;
   status: PaymentStatus;
   amountInCents: number;
+  delivery?: TrackedDelivery | null;
 }
 
 // FORBIDDEN: el enlace no trae un token válido. UNAVAILABLE: el API no respondió.

@@ -32,6 +32,7 @@ describe('useCardForm', () => {
     const form = useCardForm(fakeTokenizer().tokenizer, now);
 
     form.number.value = '4242';
+    expect(form.brandHint.value).toBe('visa');
     expect(form.numberInvalid.value).toBe(false);
     form.number.value = '4242424242424241';
     expect(form.numberInvalid.value).toBe(true);

@@ -3,13 +3,22 @@ const coverageMinimum = 81;
 /** @type {import('jest').Config} */
 const config = {
   testEnvironment: 'node',
-  extensionsToTreatAsEsm: ['.ts'],
+  testEnvironmentOptions: {
+    customExportConditions: ['node', 'node-addons'],
+  },
+  globals: {
+    __VUE_OPTIONS_API__: true,
+    __VUE_PROD_DEVTOOLS__: false,
+    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+  },
+  extensionsToTreatAsEsm: ['.ts', '.vue'],
   moduleNameMapper: {
-    '\\.vue$': '<rootDir>/test/stubs/component.ts',
+    '\\.css$': '<rootDir>/test/stubs/style.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@test/(.*)$': '<rootDir>/test/$1',
   },
   transform: {
+    '^.+\\.vue$': '<rootDir>/test/vue-sfc-transformer.mjs',
     '^.+\\.ts$': [
       'ts-jest',
       {
@@ -30,7 +39,7 @@ const config = {
   testMatch: ['<rootDir>/src/**/*.spec.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/dist/', '/coverage/'],
   collectCoverageFrom: [
-    'src/**/*.ts',
+    'src/**/*.{ts,vue}',
     '!src/**/*.spec.ts',
     '!src/**/*.d.ts',
     '!src/main.ts',

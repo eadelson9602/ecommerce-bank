@@ -46,6 +46,12 @@
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
+.quote-sheet__total--solo {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .quote-sheet__total-label {
   color: var(--md-sys-color-on-surface);
   font-family: var(--md-sys-typescale-title-medium-font);
@@ -75,8 +81,9 @@
 .quote-sheet__brand-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding: 0 calc(var(--md-sys-spacing) * 1.5);
+  gap: var(--md-sys-spacing);
+  min-height: 36px;
+  padding: 2px calc(var(--md-sys-spacing) * 1.5) 2px var(--md-sys-spacing);
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
@@ -84,7 +91,12 @@
   font-size: var(--md-sys-typescale-label-large-size);
   font-weight: var(--md-sys-typescale-label-large-weight);
   letter-spacing: var(--md-sys-typescale-label-large-tracking);
-  text-transform: uppercase;
+}
+
+.brand-logo {
+  display: block;
+  flex-shrink: 0;
+  border-radius: var(--md-sys-shape-corner-extra-small);
 }
 
 .quote-sheet__accept {
@@ -141,24 +153,6 @@
   background: var(--md-sys-color-surface-container-low);
 }
 
-.quote-sheet__payment {
-  display: grid;
-  gap: calc(var(--md-sys-spacing) * 1.5);
-  padding: calc(var(--md-sys-spacing) * 2);
-  border-radius: var(--md-sys-shape-corner-large);
-  background: var(--md-sys-color-surface-container-low);
-}
-
-.quote-sheet__payment-status {
-  margin: 0;
-  color: var(--md-sys-color-on-surface);
-  font-family: var(--md-sys-typescale-title-medium-font);
-  font-size: var(--md-sys-typescale-title-medium-size);
-  font-weight: var(--md-sys-typescale-title-medium-weight);
-  line-height: var(--md-sys-typescale-title-medium-line-height);
-  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
-}
-
 .quote-sheet__payment-ref {
   margin: 0;
 }
@@ -175,6 +169,109 @@
   display: flex;
   align-items: center;
   gap: var(--md-sys-spacing);
+}
+
+/* Backdrop Material Design adaptable desde móvil 375x667 (iPhone SE) */
+.backdrop-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.backdrop-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(26 28 28 / 0.56);
+}
+
+.backdrop-sheet__surface {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 34rem;
+  max-height: 92dvh;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
+  overflow: hidden;
+  box-shadow: 0 -8px 28px rgb(0 0 0 / 0.24);
+}
+
+.backdrop-sheet__back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-sys-spacing);
+  padding: calc(var(--md-sys-spacing) * 1.5) calc(var(--md-sys-spacing) * 2.5);
+}
+
+.backdrop-sheet__eyebrow {
+  margin: 0;
+  color: var(--md-sys-color-on-primary-container);
+  font-family: var(--md-sys-typescale-label-small-font);
+  font-size: var(--md-sys-typescale-label-small-size);
+  font-weight: var(--md-sys-typescale-label-small-weight);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.backdrop-sheet__title {
+  margin: 0;
+  color: var(--md-sys-color-on-primary);
+  font-family: var(--md-sys-typescale-title-large-font);
+  font-size: var(--md-sys-typescale-title-large-size);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+}
+
+.backdrop-sheet__close.p-button {
+  color: var(--md-sys-color-on-primary);
+}
+
+.backdrop-sheet__front {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
+}
+
+.backdrop-sheet__handle {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin-top: calc(var(--md-sys-spacing) * 1.25);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-outline-variant);
+}
+
+.backdrop-sheet__body {
+  overflow-y: auto;
+  padding: calc(var(--md-sys-spacing) * 2) calc(var(--md-sys-spacing) * 2.5);
+}
+
+.backdrop-sheet__footer {
+  padding: calc(var(--md-sys-spacing) * 1.5) calc(var(--md-sys-spacing) * 2.5)
+    calc(var(--md-sys-spacing) * 2.25);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+@media (min-width: 600px) {
+  .backdrop-sheet {
+    align-items: center;
+    padding: calc(var(--md-sys-spacing) * 2);
+  }
+
+  .backdrop-sheet__surface {
+    border-radius: var(--md-sys-shape-corner-extra-large);
+  }
 }
 
 .order-page {

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import Button from 'primevue/button';
 import Checkbox from 'primevue/checkbox';
-import Dialog from 'primevue/dialog';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -19,25 +18,46 @@ import {
 } from '../../domain/payment';
 import { usePaymentGateway } from '../composables/payment-ports';
 import type { TokenizedCard } from '../composables/use-card-form';
-import { usePayment } from '../composables/use-payment';
+import { usePayment, type RestoredPayment } from '../composables/use-payment';
 import '../styles/payment.css';
+import BackdropSheet from './BackdropSheet.vue';
+import CardBrandLogo from './CardBrandLogo.vue';
 import CardModal from './CardModal.vue';
 import PaymentResult from './PaymentResult.vue';
 import QuoteSheet from './QuoteSheet.vue';
 
-const props = defineProps<{ quote: DeliveryQuote; productId: string | null }>();
+const props = defineProps<{
+  quote: DeliveryQuote;
+  productId: string | null;
+  restoredPayment?: RestoredPayment | null;
+}>();
 const step = defineModel<PaymentStep | null>('step', { required: true });
-const emit = defineEmits<{ approved: [payment: PaymentView] }>();
+const emit = defineEmits<{
+  approved: [payment: PaymentView];
+  paymentChange: [payment: PaymentView];
+  dismissed: [];
+}>();
 
 const { t } = useI18n();
 const router = useRouter();
-const { payment, failure, charging, busy, pay, reset } = usePayment(usePaymentGateway(), {
+const { payment, failure, charging, busy, pay, hydrate, reset } = usePayment(usePaymentGateway(), {
+  onPaymentChange: (view) => emit('paymentChange', view),
   onApproved: (view) => emit('approved', view),
 });
 // El token es de un solo uso: se suelta al cobrar. La marca se queda para el resultado.
 const tokens = ref<CardTokens | null>(null);
 const brand = ref<CardBrand | null>(null);
 const accepted = ref(false);
+
+watch(
+  () => props.restoredPayment,
+  (restored) => {
+    if (!restored) return;
+    hydrate(restored);
+    step.value = 'summary';
+  },
+  { immediate: true },
+);
 
 const payable = computed(() =>
   canPay({
@@ -48,6 +68,9 @@ const payable = computed(() =>
   }),
 );
 const title = computed(() => t(payment.value ? 'resultTitle' : 'summaryTitle'));
+const returnTarget = computed(() =>
+  props.productId ? { name: 'product', params: { id: props.productId } } : { name: 'catalog' },
+);
 
 // El modelo `step` se actualiza recién cuando el padre re-renderiza; por eso el cierre del
 // formulario mira el token local para distinguir "canceló" de "ya tokenizó".
@@ -81,17 +104,22 @@ async function submit() {
 
 function retry() {
   forget();
+  emit('dismissed');
   step.value = 'card';
 }
 
 function onSummaryVisible(visible: boolean) {
   if (visible || busy.value) return;
+  const wasApproved = payment.value?.status === 'APPROVED';
   forget();
+  emit('dismissed');
   step.value = null;
+  if (wasApproved) void router.push(returnTarget.value);
 }
 
 function leave(to: Parameters<typeof router.push>[0]) {
   forget();
+  emit('dismissed');
   step.value = null;
   void router.push(to);
 }
@@ -99,21 +127,18 @@ function leave(to: Parameters<typeof router.push>[0]) {
 
 <template>
   <CardModal v-model:open="cardOpen" @ready="ready" />
-  <Dialog
+  <BackdropSheet
     :visible="step === 'summary'"
-    modal
-    :draggable="false"
-    :dismissable-mask="!busy"
     :closable="!busy"
-    block-scroll
-    :header="title"
+    :title="title"
+    :subtitle="t('stepPay')"
     @update:visible="onSummaryVisible"
   >
     <PaymentResult v-if="payment" :payment="payment" :quote="quote" :brand="brand" />
     <div v-else class="quote-sheet">
       <QuoteSheet :quote="quote" :label="t('summaryTitle')" />
       <div v-if="brand" class="quote-sheet__brand">
-        <span class="quote-sheet__brand-chip">{{ brand }}</span>
+        <CardBrandLogo :brand="brand" />
       </div>
       <label class="quote-sheet__accept choice" for="accept-rules">
         <Checkbox v-model="accepted" binary input-id="accept-rules" :disabled="busy || !tokens" />
@@ -141,18 +166,19 @@ function leave(to: Parameters<typeof router.push>[0]) {
             })
           "
         />
-        <Button :label="t('backToCatalog')" text @click="leave({ name: 'catalog' })" />
         <Button v-if="canRetry(payment)" :label="t('tryAgain')" outlined @click="retry" />
         <Button
-          v-if="payment.status === 'APPROVED' && productId"
-          :label="t('buyAgain')"
-          @click="leave({ name: 'product', params: { id: productId } })"
+          v-if="payment.status === 'APPROVED'"
+          :label="t('backToProduct')"
+          icon="pi pi-arrow-left"
+          @click="leave(returnTarget)"
         />
+        <Button v-else :label="t('backToCatalog')" text @click="leave({ name: 'catalog' })" />
       </div>
       <div v-else class="quote-sheet__actions">
         <Button v-if="failure" :label="t('tryAgain')" outlined @click="retry" />
         <Button :label="t('pay')" :disabled="!payable" :loading="charging" @click="submit" />
       </div>
     </template>
-  </Dialog>
+  </BackdropSheet>
 </template>

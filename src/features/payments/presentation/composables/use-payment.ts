@@ -10,8 +10,11 @@ export interface PaymentOptions {
   intervalMs?: number;
   // Consultas fallidas seguidas antes de dejar de esperar al webhook.
   maxMisses?: number;
+  onPaymentChange?: (payment: PaymentView) => unknown;
   onApproved?: (payment: PaymentView) => unknown;
 }
+
+export type RestoredPayment = Pick<PaymentView, 'reference' | 'status' | 'amountInCents'>;
 
 export function usePayment(
   gateway: PaymentGateway,
@@ -19,6 +22,7 @@ export function usePayment(
     newKey = () => crypto.randomUUID(),
     intervalMs = 2500,
     maxMisses = 3,
+    onPaymentChange = () => undefined,
     onApproved = () => undefined,
   }: PaymentOptions = {},
 ) {
@@ -41,13 +45,24 @@ export function usePayment(
   }
 
   async function settle(next: PaymentView): Promise<void> {
-    payment.value = mergePaymentView(payment.value, next);
-    if (next.status === 'PENDING') {
+    const merged = mergePaymentView(payment.value, next);
+    payment.value = merged;
+    await onPaymentChange(merged);
+    if (merged.status === 'PENDING') {
       timer ??= setInterval(() => void refresh(), intervalMs);
       return;
     }
     stop();
-    if (next.status === 'APPROVED') await onApproved(next);
+    if (merged.status === 'APPROVED') await onApproved(merged);
+  }
+
+  function hydrate(restored: RestoredPayment): void {
+    if (payment.value?.reference === restored.reference) return;
+    payment.value = { ...restored, threeDsHtml: null, trackingToken: null };
+    failure.value = null;
+    if (restored.status === 'PENDING') {
+      timer ??= setInterval(() => void refresh(), intervalMs);
+    }
   }
 
   async function refresh(): Promise<void> {
@@ -80,5 +95,5 @@ export function usePayment(
 
   if (getCurrentScope()) onScopeDispose(stop);
 
-  return { payment, failure, charging, busy, pay, refresh, reset };
+  return { payment, failure, charging, busy, pay, hydrate, refresh, reset };
 }

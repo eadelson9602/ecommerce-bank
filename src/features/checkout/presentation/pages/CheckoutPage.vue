@@ -4,9 +4,7 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { useCatalog } from '@/features/catalog';
-import { PaymentFlow, type PaymentStep } from '@/features/payments';
-
-import type { DeliveryQuote } from '../../domain/delivery';
+import { PaymentFlow, type PaymentStep, type PaymentView } from '@/features/payments';
 
 import type { CheckoutCart } from '../../domain/cart';
 import {
@@ -18,6 +16,8 @@ import {
   type CheckoutPhase,
   type FormPhase,
 } from '../../domain/contact';
+import type { DeliveryQuote } from '../../domain/delivery';
+import { fallbackQuoteForTransaction } from '../../domain/transaction';
 import ContactForm from '../components/ContactForm.vue';
 import DeliveryForm from '../components/DeliveryForm.vue';
 import OrderAside from '../components/OrderAside.vue';
@@ -28,7 +28,7 @@ import '../styles/checkout.css';
 const { t } = useI18n();
 const checkout = useCheckout();
 const catalog = useCatalog();
-const { cart, quote, status } = checkout;
+const { cart, quote, transaction, status } = checkout;
 const contact = ref(emptyContact());
 const formPhase = ref<FormPhase>('contact');
 const paymentStep = ref<PaymentStep | null>(null);
@@ -38,9 +38,16 @@ const saving = ref(false);
 const failed = ref(false);
 
 // Al aprobarse el pago el API cierra la sesión y el carrito vuelve vacío; el resultado sigue
-// mostrando la última cotización y el producto para "volver a comprar".
+// mostrando la última cotización y el producto para volver a la página con stock actualizado.
 const shownQuote = ref<DeliveryQuote | null>(null);
 const lastProductId = ref<string | null>(null);
+const activeQuote = computed<DeliveryQuote | null>(
+  () =>
+    shownQuote.value ?? (transaction.value ? fallbackQuoteForTransaction(transaction.value) : null),
+);
+const activeProductId = computed<string | null>(
+  () => lastProductId.value ?? transaction.value?.productId ?? null,
+);
 
 watch(cart, fill, { immediate: true });
 watch(quote, (next) => (shownQuote.value = next ?? shownQuote.value), { immediate: true });
@@ -67,6 +74,19 @@ function goContact() {
 
 function goDelivery() {
   if (saved.value && canLeavePhase(phase.value)) formPhase.value = 'delivery';
+}
+
+function onPaymentChange(view: PaymentView) {
+  void checkout.recordTransaction({
+    reference: view.reference,
+    status: view.status,
+    amountInCents: view.amountInCents,
+    productId: activeProductId.value,
+  });
+}
+
+function onDismissed() {
+  void checkout.clearTransaction();
 }
 
 // La compra aprobada cierra la sesión y descuenta stock: se rearma el carrito y el catálogo
@@ -101,9 +121,11 @@ async function submit() {
       <h1>{{ t('checkoutTitle') }}</h1>
 
       <p v-if="status === 'idle'" role="status">{{ t('cartLoading') }}</p>
-      <p v-else-if="!cart || cart.lines.length === 0">{{ t('checkoutNeedsCart') }}</p>
+      <p v-else-if="(!cart || cart.lines.length === 0) && !transaction">
+        {{ t('checkoutNeedsCart') }}
+      </p>
 
-      <template v-else>
+      <template v-else-if="cart && cart.lines.length > 0">
         <ol class="steps">
           <li>
             <button
@@ -161,10 +183,13 @@ async function submit() {
 
     <OrderAside v-if="cart && cart.lines.length" :cart="cart" />
     <PaymentFlow
-      v-if="shownQuote"
+      v-if="activeQuote"
       v-model:step="paymentStep"
-      :quote="shownQuote"
-      :product-id="lastProductId"
+      :quote="activeQuote"
+      :product-id="activeProductId"
+      :restored-payment="transaction"
+      @payment-change="onPaymentChange"
+      @dismissed="onDismissed"
       @approved="onApproved"
     />
   </section>

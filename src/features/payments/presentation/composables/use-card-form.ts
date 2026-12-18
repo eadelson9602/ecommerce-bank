@@ -3,6 +3,7 @@ import { computed, ref, watch, type Ref } from 'vue';
 import { tokenizeCard, type CardError } from '../../application/tokenize-card';
 import {
   cardBrand,
+  cardBrandHint,
   digitsOnly,
   formatCardNumber,
   formatExpiry,
@@ -55,6 +56,7 @@ export function useCardForm(tokenizer: CardTokenizer, clock: () => Date = () => 
   formatted(cvv, (value) => digitsOnly(value).slice(0, 4));
 
   const brand = computed(() => cardBrand(number.value));
+  const brandHint = computed(() => cardBrandHint(number.value));
   const numberInvalid = computed(() => digitsOnly(number.value).length >= 13 && !brand.value);
   const complete = computed(() => isCardComplete(draft(), clock()));
 
@@ -87,6 +89,7 @@ export function useCardForm(tokenizer: CardTokenizer, clock: () => Date = () => 
     cvv,
     holder,
     brand,
+    brandHint,
     numberInvalid,
     complete,
     tokenizing,
