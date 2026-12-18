@@ -1,3 +1,4 @@
+import PrimeVue from 'primevue/config';
 import { createApp } from 'vue';
 
 import App from './app/App.vue';
@@ -5,6 +6,8 @@ import { createAppI18n } from './app/i18n';
 import { applyLocale, readLocale } from './app/i18n/locale';
 import { createAppRouter } from './app/router';
 import { createAppStore, storeKey } from './app/store';
+import { primeVueOptions } from './app/theme/primevue';
+import './app/styles/main.css';
 import './app/styles/shell.css';
 
 const locale = readLocale(document.cookie, navigator.languages);
@@ -14,4 +17,5 @@ createApp(App)
   .use(createAppStore(import.meta.env.DEV), storeKey)
   .use(createAppRouter())
   .use(createAppI18n(locale))
+  .use(PrimeVue, primeVueOptions)
   .mount('#app');

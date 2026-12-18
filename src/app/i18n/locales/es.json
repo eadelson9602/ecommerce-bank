@@ -1,6 +1,12 @@
 {
   "appName": "Ecommerce Bank",
-  "tagline": "Checkout con catálogo, carrito y pago",
+  "tagline": "Mira la colección y paga con tarjeta.",
   "language": "Idioma",
-  "shellReady": "La aplicación está lista."
+  "shellReady": "La aplicación está lista.",
+  "shop": "Tienda",
+  "catalogTitle": "Catálogo",
+  "shipping": "Envío",
+  "footerShipping": "Envío urbano, nacional y express. El urbano y el nacional salen gratis desde $180.000 en productos.",
+  "footerPay": "Pago con Visa o Mastercard.",
+  "designCredit": "Diseño adaptado de Cloth Store, de Yasir Hakimi, CC BY 4.0."
 }
