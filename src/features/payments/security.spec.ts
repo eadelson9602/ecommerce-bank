@@ -127,4 +127,12 @@ describe('plantillas del pago', () => {
     expect(logo).toContain('#1a1f71');
     expect(logo).toContain('#eb001b');
   });
+
+  it('index.html no carga fuentes ni hojas de estilo de terceros para respetar CSP self', () => {
+    const html = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+
+    expect(html).not.toContain('fonts.googleapis.com');
+    expect(html).not.toContain('fonts.gstatic.com');
+    expect(html).not.toMatch(/https?:\/\//);
+  });
 });
