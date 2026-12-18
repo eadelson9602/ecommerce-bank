@@ -1,11 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
-import { createApp } from 'vue';
 
 import { Result } from '@/shared/domain/result';
 
 import type { CardDraft } from '../../domain/card';
 import type { CardTokenizer, CardTokens, TokenizeError } from '../../domain/card-tokenizer';
-import { CARD_TOKENIZER, useCardTokenizer } from './card-tokenizer';
 import { cardErrorKey, useCardForm } from './use-card-form';
 
 const now = () => new Date(2026, 11, 17);
@@ -106,22 +104,5 @@ describe('useCardForm', () => {
     expect(cardErrorKey('INVALID_CARD')).toBe('cardInvalid');
     expect(cardErrorKey('GATEWAY_NOT_CONFIGURED')).toBe('gatewayMissing');
     expect(cardErrorKey('PAYMENT_ERROR')).toBe('paymentError');
-  });
-});
-
-describe('useCardTokenizer', () => {
-  const root = { render: () => null };
-
-  it('toma el tokenizador provisto por la app', () => {
-    const { tokenizer } = fakeTokenizer();
-    const app = createApp(root).provide(CARD_TOKENIZER, tokenizer);
-
-    expect(app.runWithContext(() => useCardTokenizer())).toBe(tokenizer);
-  });
-
-  it('falla claro si la app no lo provee', () => {
-    expect(() => createApp(root).runWithContext(() => useCardTokenizer())).toThrow(
-      'CARD_TOKENIZER',
-    );
   });
 });

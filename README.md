@@ -6,6 +6,8 @@ La UI usa PrimeVue 4 con el preset `Atelier` sobre Aura (`src/app/theme/primevue
 
 El estado está en Vuex 4, con un módulo por feature: `catalog` y `checkout`. No se persiste en el navegador: el carrito y el contacto viven en la sesión de checkout del API, atada a una cookie, y se rearman al recargar. La compra es como invitado; no hay cuentas de cliente. El idioma es español por defecto e inglés, y la elección queda en la cookie `locale`.
 
+El pago vive en la feature `payments` y no pasa por Vuex. El tokenizador y la pasarela de cobro se entregan con provide/inject (`CARD_TOKENIZER`, `PAYMENT_GATEWAY`). La tarjeta va directo a la pasarela y al API solo viajan el token y la aceptación del reglamento, con una clave `Idempotency-Key` por intento. Mientras el cobro está pendiente la SPA consulta su estado cada 2,5 s. El desafío 3DS se muestra en un iframe con `sandbox` y sin `allow-same-origin`.
+
 ## Arquitectura
 
 Hexagonal, organizada por features. Cada feature es un contexto con sus propias capas:

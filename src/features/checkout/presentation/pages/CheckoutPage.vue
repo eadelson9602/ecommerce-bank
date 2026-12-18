@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n';
 
 import { PaymentFlow, type PaymentStep } from '@/features/payments';
 
+import type { DeliveryQuote } from '../../domain/delivery';
+
 import type { CheckoutCart } from '../../domain/cart';
 import {
   canLeavePhase,
@@ -33,7 +35,16 @@ const saved = ref(false);
 const saving = ref(false);
 const failed = ref(false);
 
+// Al aprobarse el pago el API cierra la sesión y el carrito vuelve vacío; el resultado sigue
+// mostrando la última cotización y el producto para "volver a comprar".
+const shownQuote = ref<DeliveryQuote | null>(null);
+const lastProductId = ref<string | null>(null);
+
 watch(cart, fill, { immediate: true });
+watch(quote, (next) => (shownQuote.value = next ?? shownQuote.value), { immediate: true });
+watch(cart, (next) => (lastProductId.value = next?.lines[0]?.productId ?? lastProductId.value), {
+  immediate: true,
+});
 
 // Completa solo los campos vacíos: no pisa lo que el comprador ya está escribiendo.
 function fill(next: CheckoutCart | null) {
@@ -54,6 +65,10 @@ function goContact() {
 
 function goDelivery() {
   if (saved.value && canLeavePhase(phase.value)) formPhase.value = 'delivery';
+}
+
+async function onApproved() {
+  await checkout.load();
 }
 
 async function submit() {
@@ -140,6 +155,12 @@ async function submit() {
     </div>
 
     <OrderAside v-if="cart && cart.lines.length" :cart="cart" />
-    <PaymentFlow v-if="quote" v-model:step="paymentStep" :quote="quote" />
+    <PaymentFlow
+      v-if="shownQuote"
+      v-model:step="paymentStep"
+      :quote="shownQuote"
+      :product-id="lastProductId"
+      @approved="onApproved"
+    />
   </section>
 </template>

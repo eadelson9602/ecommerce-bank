@@ -68,5 +68,16 @@
   "summaryTitle": "Summary",
   "baseFee": "Base fee",
   "total": "Total",
-  "acceptRules": "I accept the rules"
+  "acceptRules": "I accept the rules",
+  "pay": "Pay",
+  "payBusy": "Processing the payment…",
+  "resultTitle": "Payment result",
+  "paymentPending": "Payment pending",
+  "paymentApproved": "Payment approved",
+  "paymentDeclined": "Payment declined",
+  "paymentReference": "Reference",
+  "challenge": "Bank authentication",
+  "tryAgain": "Try again",
+  "buyAgain": "Shop again",
+  "outOfStock": "There is not enough stock to complete the purchase"
 }

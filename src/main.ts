@@ -8,7 +8,12 @@ import { applyLocale, readLocale } from './app/i18n/locale';
 import { createAppRouter } from './app/router';
 import { createAppStore } from './app/store';
 import { primeVueOptions } from './app/theme/primevue';
-import { CARD_TOKENIZER, createHttpCardTokenizer } from './features/payments';
+import {
+  CARD_TOKENIZER,
+  createHttpCardTokenizer,
+  createHttpPaymentGateway,
+  PAYMENT_GATEWAY,
+} from './features/payments';
 import './app/styles/main.css';
 import './app/styles/shell.css';
 
@@ -21,4 +26,5 @@ createApp(App)
   .use(createAppI18n(locale))
   .use(PrimeVue, primeVueOptions)
   .provide(CARD_TOKENIZER, createHttpCardTokenizer(apiBase))
+  .provide(PAYMENT_GATEWAY, createHttpPaymentGateway(apiBase))
   .mount('#app');

@@ -68,5 +68,16 @@
   "summaryTitle": "Resumen",
   "baseFee": "Tarifa base",
   "total": "Total",
-  "acceptRules": "Acepto el reglamento"
+  "acceptRules": "Acepto el reglamento",
+  "pay": "Pagar",
+  "payBusy": "Procesando el pago…",
+  "resultTitle": "Resultado del pago",
+  "paymentPending": "Pago pendiente",
+  "paymentApproved": "Pago aprobado",
+  "paymentDeclined": "Pago rechazado",
+  "paymentReference": "Referencia",
+  "challenge": "Autenticación del banco",
+  "tryAgain": "Intentar de nuevo",
+  "buyAgain": "Volver a comprar",
+  "outOfStock": "No hay stock suficiente para completar la compra"
 }
