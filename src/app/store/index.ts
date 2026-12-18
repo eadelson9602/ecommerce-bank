@@ -1,7 +1,10 @@
-import type { InjectionKey } from 'vue';
 import { createStore, useStore, type Store } from 'vuex';
 
-import { catalogStore, type CatalogState } from '@/features/catalog';
+import {
+  createCatalogStore,
+  createHttpCatalogRepository,
+  type CatalogState,
+} from '@/features/catalog';
 import { checkoutStore, type CheckoutState } from '@/features/checkout';
 import { sessionStore, type SessionState } from '@/features/session';
 
@@ -11,13 +14,17 @@ export interface RootState {
   session: SessionState;
 }
 
-export const storeKey: InjectionKey<Store<RootState>> = Symbol('store');
+export interface AppStoreOptions {
+  apiBase?: string;
+  strict?: boolean;
+}
 
-export function createAppStore(strict = false): Store<RootState> {
+// Raíz de composición: aquí se eligen los adaptadores que recibe cada feature.
+export function createAppStore({ apiBase = '', strict = false }: AppStoreOptions = {}) {
   return createStore<RootState>({
     strict,
     modules: {
-      catalog: catalogStore,
+      catalog: createCatalogStore(createHttpCatalogRepository(apiBase)),
       checkout: checkoutStore,
       session: sessionStore,
     },
@@ -25,5 +32,5 @@ export function createAppStore(strict = false): Store<RootState> {
 }
 
 export function useAppStore(): Store<RootState> {
-  return useStore(storeKey);
+  return useStore<RootState>();
 }

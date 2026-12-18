@@ -1,13 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router';
 
+import { catalogRoutes } from '@/features/catalog';
+
 export const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    name: 'home',
-    component: () => import('@/app/pages/HomePage.vue'),
-  },
+  ...catalogRoutes,
   {
     path: '/:pathMatch(.*)*',
-    redirect: { name: 'home' },
+    redirect: { name: 'catalog' },
   },
 ];

@@ -24,6 +24,13 @@ function choose(code: string) {
       <RouterLink class="shell__name" to="/">{{ t('appName') }}</RouterLink>
       <nav class="shell__nav" :aria-label="t('shop')">
         <RouterLink to="/">{{ t('shop') }}</RouterLink>
+        <RouterLink
+          :to="{ name: 'catalog', hash: '#collection' }"
+          active-class=""
+          exact-active-class=""
+        >
+          {{ t('heroTitle') }}
+        </RouterLink>
       </nav>
       <div class="shell__tools">
         <SelectButton

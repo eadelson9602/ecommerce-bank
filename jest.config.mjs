@@ -7,6 +7,7 @@ const config = {
   moduleNameMapper: {
     '\\.vue$': '<rootDir>/test/stubs/component.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^@test/(.*)$': '<rootDir>/test/$1',
   },
   transform: {
     '^.+\\.ts$': [
