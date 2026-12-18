@@ -6,6 +6,10 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
   return createRouter({
     history,
     routes,
-    scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+    scrollBehavior: (to, _from, saved) => {
+      if (saved) return saved;
+      if (to.hash) return { el: to.hash };
+      return { top: 0 };
+    },
   });
 }

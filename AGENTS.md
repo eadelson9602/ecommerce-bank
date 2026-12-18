@@ -9,12 +9,12 @@ Hexagonal, por features, en `src/features/<feature>/{domain,application,infrastr
 - `domain`: modelos, reglas puras y puertos (interfaces). No importa capas externas ni el framework.
 - `application`: casos de uso. Devuelven `Result` de `@/shared/domain/result` (Railway Oriented Programming). Dependen del dominio y reciben los puertos por parámetro.
 - `infrastructure`: adaptadores de los puertos. El HTTP usa `apiJson` de `@/shared/infrastructure/http/api-client`.
-- `presentation`: páginas, componentes y el módulo Vuex de la feature. El módulo Vuex invoca casos de uso; no llama a `fetch` directamente.
-- `index.ts`: lo único que otras partes importan de la feature.
+- `presentation`: páginas, componentes, composables, estilos, rutas y el módulo Vuex. El módulo se crea con una fábrica (`createCatalogStore(repository)`) que recibe los adaptadores, invoca casos de uso y nunca llama a `fetch`. Las páginas usan el facade `useCatalog()`, no `useStore()` directo.
+- `index.ts`: lo único que otras partes importan de la feature: fábrica del store, adaptadores, rutas, facades y componentes reutilizables.
 
 `src/app` compone todo: store raíz, router, i18n, layout y estilos globales. Las features no importan `src/app`. `src/shared` no importa features. ESLint (`no-restricted-imports`) rechaza las dependencias que rompen esas reglas.
 
-Para una feature nueva, crea las cuatro capas, exporta su módulo Vuex desde `index.ts` y regístralo en `src/app/store/index.ts` y en `RootState`. Las páginas se agregan en `src/app/router/routes.ts` con `component: () => import(...)`.
+Para una feature nueva, crea las cuatro capas y exporta desde `index.ts` la fábrica del store, sus adaptadores y sus rutas. `src/app/store/index.ts` arma el módulo con los adaptadores HTTP (raíz de composición) y lo suma a `RootState`; `src/app/router/routes.ts` suma las rutas. Cada página se carga con `component: () => import(...)` e importa los estilos de su feature (`presentation/styles`).
 
 ## Convenciones
 
