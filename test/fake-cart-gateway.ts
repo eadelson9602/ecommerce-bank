@@ -1,4 +1,10 @@
-import type { CartError, CartGateway, CheckoutCart, DeliveryQuote } from '@/features/checkout';
+import type {
+  CartError,
+  CartGateway,
+  CheckoutCart,
+  CheckoutTransaction,
+  DeliveryQuote,
+} from '@/features/checkout';
 import { Result } from '@/shared/domain/result';
 
 export function cart(overrides: Partial<CheckoutCart> = {}): CheckoutCart {
@@ -25,6 +31,16 @@ export function quote(overrides: Partial<DeliveryQuote> = {}): DeliveryQuote {
   };
 }
 
+export function transaction(overrides: Partial<CheckoutTransaction> = {}): CheckoutTransaction {
+  return {
+    reference: 'ref-1',
+    status: 'PENDING',
+    amountInCents: 2_840_000,
+    productId: 'p1',
+    ...overrides,
+  };
+}
+
 type Reply<T> = Result<T, CartError>;
 
 // Registra las llamadas y responde lo que se le cargue en cada método (por defecto, un carrito vacío).
@@ -40,6 +56,10 @@ export function fakeCartGateway(
     current: () => {
       calls.push('current');
       return next('current', Result.ok(null));
+    },
+    latestPayment: () => {
+      calls.push('latestPayment');
+      return next('latestPayment', Result.ok(null));
     },
     open: () => {
       calls.push('open');

@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   cardBrand,
+  cardBrandHint,
   digitsOnly,
   formatCardNumber,
   formatExpiry,
@@ -25,7 +26,11 @@ describe('tarjeta', () => {
     expect(luhnValid('4242')).toBe(false);
   });
 
-  it('reconoce Visa y Mastercard, incluida la serie 2', () => {
+  it('reconoce Visa y Mastercard, incluida la serie 2, desde el prefijo y al validar', () => {
+    expect(cardBrandHint('4')).toBe('visa');
+    expect(cardBrandHint('52')).toBe('mastercard');
+    expect(cardBrandHint('2223')).toBe('mastercard');
+    expect(cardBrandHint('37')).toBeNull();
     expect(cardBrand('4242 4242 4242 4242')).toBe('visa');
     expect(cardBrand('5555555555554444')).toBe('mastercard');
     expect(cardBrand('2223003122003222')).toBe('mastercard');

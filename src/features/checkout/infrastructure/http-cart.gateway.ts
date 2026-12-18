@@ -4,6 +4,7 @@ import { apiJson, apiStatus } from '@/shared/infrastructure/http/api-client';
 import type { CheckoutCart } from '../domain/cart';
 import type { CartError, CartGateway } from '../domain/cart.gateway';
 import type { DeliveryQuote } from '../domain/delivery';
+import type { CheckoutTransaction } from '../domain/transaction';
 
 const SESSIONS = '/api/checkout-sessions';
 const LINES = `${SESSIONS}/current/lines`;
@@ -32,6 +33,14 @@ export function createHttpCartGateway(apiBase: string): CartGateway {
       const result = await call(`${SESSIONS}/current`);
       if (!result.ok && result.error === 'NO_SESSION') return Result.ok(null);
       return result;
+    },
+    async latestPayment() {
+      const result = await call<{ payment: CheckoutTransaction | null }>(
+        `${SESSIONS}/current/payment`,
+      );
+      if (!result.ok && result.error === 'NO_SESSION') return Result.ok(null);
+      if (!result.ok) return result;
+      return Result.ok(result.value.payment);
     },
     open: () => call(SESSIONS, { method: 'POST' }),
     addLine: (productId, quantity) =>

@@ -8,13 +8,14 @@ import { useI18n } from 'vue-i18n';
 
 import { useCardTokenizer } from '../composables/payment-ports';
 import { cardErrorKey, useCardForm, type TokenizedCard } from '../composables/use-card-form';
+import CardBrandLogo from './CardBrandLogo.vue';
 
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ ready: [card: TokenizedCard] }>();
 
 const { t } = useI18n();
 const form = useCardForm(useCardTokenizer());
-const { number, expiry, cvv, holder, brand, numberInvalid, complete, tokenizing, error } = form;
+const { number, expiry, cvv, holder, brandHint, numberInvalid, complete, tokenizing, error } = form;
 
 async function confirm() {
   const card = await form.submit();
@@ -56,6 +57,9 @@ function onVisible(value: boolean) {
         />
         <label for="card-number">{{ t('cardNumber') }}</label>
       </FloatLabel>
+      <div v-if="brandHint && !numberInvalid" class="quote-sheet__brand">
+        <CardBrandLogo :brand="brandHint" />
+      </div>
       <FloatLabel variant="on">
         <InputText
           id="card-expiry"
@@ -95,7 +99,6 @@ function onVisible(value: boolean) {
       <Message v-if="numberInvalid" severity="error" :closable="false">
         {{ t('cardInvalid') }}
       </Message>
-      <Message v-else-if="brand" severity="secondary" :closable="false">{{ brand }}</Message>
       <Message v-if="tokenizing" severity="info" :closable="false">{{ t('cardBusy') }}</Message>
       <Message v-if="error" severity="error" :closable="false">
         {{ t(cardErrorKey(error)) }}
