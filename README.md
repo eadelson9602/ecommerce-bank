@@ -70,6 +70,17 @@ npm run preview
 
 Cada función tiene como máximo 100 líneas de código y cada archivo 500. Las pruebas viven junto al código como `*.spec.ts`. Jest no compila SFC: las rutas perezosas resuelven a `test/stubs/component.ts`.
 
+## Seguridad (OWASP Top 10)
+
+| Riesgo                                      | Control en la SPA                                                                                                                                | Dónde se comprueba                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| A01 Control de acceso                       | El seguimiento pide el token del enlace o la cookie de la sesión; un 401 se muestra como enlace ajeno                                            | `http-order-tracker.spec.ts`                                |
+| A02 Fallas criptográficas / datos sensibles | La tarjeta va directo a la pasarela con `credentials: 'omit'`; al API solo llegan tokens. No hay `localStorage` ni `sessionStorage`              | `payments/security.spec.ts`, ESLint `no-restricted-globals` |
+| A03 Inyección y XSS                         | Sin `v-html`, `eval` ni `new Function`. El desafío 3DS corre en un iframe `sandbox` sin `allow-same-origin`                                      | ESLint, `payments/security.spec.ts`                         |
+| A04 Diseño inseguro                         | La feature de pagos no importa Vuex: tarjeta y tokens nunca entran al store. El caso de uso corta cualquier token con forma de número de tarjeta | ESLint `no-restricted-imports`, `charge-checkout.spec.ts`   |
+| A08 Integridad                              | Cada intento de cobro lleva su `Idempotency-Key` para que un reenvío no cobre dos veces                                                          | `payments/security.spec.ts`                                 |
+| A09 Registro                                | `no-console` en `src`: nada del comprador termina en la consola                                                                                  | ESLint                                                      |
+
 ## Git
 
 Husky instala dos hooks al correr `npm install`:
