@@ -5,7 +5,11 @@ import {
   createHttpCatalogRepository,
   type CatalogState,
 } from '@/features/catalog';
-import { checkoutStore, type CheckoutState } from '@/features/checkout';
+import {
+  createCheckoutStore,
+  createHttpCartGateway,
+  type CheckoutState,
+} from '@/features/checkout';
 import { sessionStore, type SessionState } from '@/features/session';
 
 export interface RootState {
@@ -25,7 +29,7 @@ export function createAppStore({ apiBase = '', strict = false }: AppStoreOptions
     strict,
     modules: {
       catalog: createCatalogStore(createHttpCatalogRepository(apiBase)),
-      checkout: checkoutStore,
+      checkout: createCheckoutStore(createHttpCartGateway(apiBase)),
       session: sessionStore,
     },
   });

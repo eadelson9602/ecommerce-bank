@@ -20,5 +20,17 @@
   "stockMany": "{count} available",
   "stockEmpty": "Sold out",
   "backToCatalog": "Back to the catalog",
-  "productMissing": "That product is not in the catalog."
+  "productMissing": "That product is not in the catalog.",
+  "addToCart": "Add",
+  "quantity": "Quantity",
+  "quantityLess": "One unit less",
+  "quantityMore": "One unit more",
+  "cartPill": "Cart",
+  "cartLink": "Cart ({count})",
+  "cartTitle": "Shopping bag",
+  "cartEmpty": "The cart is empty.",
+  "cartLoading": "Loading the cart.",
+  "cartError": "We could not save the cart.",
+  "remove": "Remove",
+  "subtotal": "Subtotal"
 }
