@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # PrimeVue 5 y @primeuix/themes 3 exigen licencia PrimeUI y muestran un aviso en la tienda
+      - dependency-name: primevue
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@primeuix/*'
+        update-types: ['version-update:semver-major']
     groups:
       production:
         dependency-type: production
