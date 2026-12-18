@@ -4,9 +4,9 @@ SPA del checkout en Vue 3 + Vite. El API vive en el repo `ecommerce-bank-back`.
 
 La UI usa PrimeVue 4 con el preset `Atelier` sobre Aura (`src/app/theme/primevue.ts`) y Tailwind CSS 4 con `tailwindcss-primeui`. Los tokens Material 3 y el shell viven en `src/app/styles/shell.css`; cada feature trae sus estilos en `presentation/styles` y los carga con su ruta.
 
-El estado está en Vuex 4, con un módulo por feature: `catalog` y `checkout`. No se persiste en el navegador: el carrito y el contacto viven en la sesión de checkout del API, atada a una cookie, y se rearman al recargar. La compra es como invitado; no hay cuentas de cliente. El idioma es español por defecto e inglés, y la elección queda en la cookie `locale`.
+El estado está en Vuex 4, con un módulo por feature: `catalog` y `checkout`. No se persiste en `localStorage` ni `sessionStorage`: el carrito, el contacto y los metadatos públicos de la transacción en curso (`reference`, `status`, `amountInCents`, `productId`) viven en la sesión de checkout del API, atada a una cookie `HttpOnly`, y se rearman al recargar (`F5`) para continuar exactamente en el paso actual del progreso. La compra es como invitado; no hay cuentas con contraseña. El idioma es español por defecto e inglés, y la elección queda en la cookie `locale`. La fuente `Roboto` se sirve auto-hospedada desde `@fontsource/roboto`, sin llamadas a orígenes de terceros.
 
-El pago vive en la feature `payments` y no pasa por Vuex. El tokenizador y la pasarela de cobro se entregan con provide/inject (`CARD_TOKENIZER`, `PAYMENT_GATEWAY`). La tarjeta va directo a la pasarela y al API solo viajan el token y la aceptación del reglamento, con una clave `Idempotency-Key` por intento. Mientras el cobro está pendiente la SPA consulta su estado cada 2,5 s. El desafío 3DS se muestra en un iframe con `sandbox` y sin `allow-same-origin`. Al aprobarse, el resultado ofrece el enlace de seguimiento `/orders/:reference?token=…`, que consulta la compra con el token del enlace o con la cookie de la sesión.
+El pago sensible vive en la feature `payments` y jamás toca Vuex (ni PAN, ni CVV, ni tokens). El tokenizador y la pasarela de cobro se entregan con provide/inject (`CARD_TOKENIZER`, `PAYMENT_GATEWAY`). La tarjeta va directo a la pasarela con `credentials: 'omit'`, reconociendo logos SVG de Visa y Mastercard desde el prefijo del BIN, y al API solo viajan el token y la aceptación del reglamento con `Idempotency-Key`. El resumen y estado se presentan en un componente **Backdrop** adaptable desde móvil (`375×667` iPhone SE). Mientras el cobro está pendiente la SPA consulta su estado cada 2,5 s. El desafío 3DS se muestra en un iframe con `sandbox` y sin `allow-same-origin`. Al aprobarse, el flujo redirige a la página del producto con el stock actualizado y ofrece el seguimiento `/orders/:reference?token=…` con el estado de entrega asignada.
 
 ## Arquitectura
 
@@ -68,20 +68,11 @@ npm run preview
 | `npm test`          | Jest                                                            |
 | `npm run test:cov`  | Cobertura. Falla si alguna métrica no supera el 80 %            |
 
-Cada función tiene como máximo 100 líneas de código y cada archivo 500. Las pruebas viven junto al código como `*.spec.ts`. Jest no compila SFC: las rutas perezosas resuelven a `test/stubs/component.ts`.
+Cada función tiene como máximo 100 líneas de código y cada archivo 500. Las pruebas viven junto al código como `*.spec.ts`. Jest compila los SFC `.vue` con `@vue/compiler-sfc` (`test/vue-sfc-transformer.mjs`) y monta páginas y componentes reales con `@vue/test-utils` sobre `jsdom`.
 
 ### Cobertura
 
-`npm run test:cov`: 36 suites y 151 pruebas.
-
-| Área                    | Sentencias  | Ramas       | Funciones   | Líneas      |
-| ----------------------- | ----------- | ----------- | ----------- | ----------- |
-| `src/app`               | 100 %       | 92.31 %     | 100 %       | 100 %       |
-| `src/features/catalog`  | 100 %       | 100 %       | 100 %       | 100 %       |
-| `src/features/checkout` | 100 %       | 100 %       | 100 %       | 100 %       |
-| `src/features/payments` | 99.21 %     | 97.93 %     | 96.92 %     | 99.03 %     |
-| `src/shared`            | 100 %       | 100 %       | 100 %       | 100 %       |
-| **Total**               | **99.62 %** | **98.68 %** | **98.85 %** | **99.55 %** |
+`npm run test:cov`: 41 suites y 170 pruebas (incluidos todos los componentes `.vue` y módulos `.ts`), superando el 95 % en sentencias y 87 % en ramas globales.
 
 ## Seguridad (OWASP Top 10)
 

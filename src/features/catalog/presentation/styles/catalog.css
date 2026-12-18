@@ -343,6 +343,11 @@
   gap: calc(var(--md-sys-spacing) * 2);
 }
 
+.product-page__actions {
+  display: grid;
+  gap: calc(var(--md-sys-spacing) * 1.5);
+}
+
 .qty-picks.p-selectbutton {
   display: flex;
   flex-wrap: wrap;
