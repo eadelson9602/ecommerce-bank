@@ -29,6 +29,14 @@ const frameworks = {
   regex: '^(vue|vuex|vue-router|vue-i18n)(/|$)',
   message: 'Dominio y application no dependen del framework.',
 };
+const store = {
+  regex: '^vuex(/|$)',
+  message: 'Los datos de la tarjeta y sus tokens no pasan por Vuex. Usa los puertos inyectados.',
+};
+const webStorage = ['localStorage', 'sessionStorage'].map((name) => ({
+  name,
+  message: 'El estado vive en la sesión del API. No guardes datos del comprador en el navegador.',
+}));
 
 /** @param {object[]} patterns */
 function restrictImports(...patterns) {
@@ -93,8 +101,27 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/**/*.{ts,vue}'],
+    rules: {
+      'no-console': 'error',
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-restricted-globals': ['error', ...webStorage],
+      'no-restricted-properties': [
+        'error',
+        ...webStorage.map(({ name, message }) => ({ object: 'window', property: name, message })),
+      ],
+      'vue/no-v-html': 'error',
+    },
+  },
+  {
     files: ['src/features/**/*.{ts,vue}'],
     rules: restrictImports(featureInternals, appLayer),
+  },
+  {
+    files: ['src/features/payments/**/*.{ts,vue}'],
+    rules: restrictImports(featureInternals, appLayer, store),
   },
   {
     files: ['src/features/*/application/**/*.ts'],
