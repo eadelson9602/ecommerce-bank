@@ -1,6 +1,12 @@
 {
   "appName": "Ecommerce Bank",
-  "tagline": "Checkout with catalog, cart and payment",
+  "tagline": "Browse the collection and pay by card.",
   "language": "Language",
-  "shellReady": "The application is ready."
+  "shellReady": "The application is ready.",
+  "shop": "Shop",
+  "catalogTitle": "Catalog",
+  "shipping": "Shipping",
+  "footerShipping": "Urban, national and express shipping. Urban and national are free from COP 180,000 in products.",
+  "footerPay": "Pay with Visa or Mastercard.",
+  "designCredit": "Design adapted from Cloth Store by Yasir Hakimi, CC BY 4.0."
 }
