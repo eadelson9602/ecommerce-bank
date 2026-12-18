@@ -30,6 +30,14 @@ export function luhnValid(value: string): boolean {
   return sum % 10 === 0;
 }
 
+export function cardBrandHint(value: string): CardBrand | null {
+  const digits = digitsOnly(value);
+  if (digits.startsWith('4')) return 'visa';
+  if (/^5[1-5]/.test(digits)) return 'mastercard';
+  if (/^2(?:2[2-9]|[3-6]\d|7[01]|720)/.test(digits)) return 'mastercard';
+  return null;
+}
+
 export function cardBrand(value: string): CardBrand | null {
   const digits = value.replace(/\s/g, '');
   if (!luhnValid(digits)) return null;

@@ -6,6 +6,7 @@ import type { DeliveryQuote } from '@/features/checkout';
 
 import type { CardBrand } from '../../domain/card';
 import { paymentStatusMessageKey, paymentStatusTone, type PaymentView } from '../../domain/payment';
+import CardBrandLogo from './CardBrandLogo.vue';
 import QuoteSheet from './QuoteSheet.vue';
 
 const props = defineProps<{
@@ -27,7 +28,7 @@ const tone = computed(() => `quote-sheet__status--${paymentStatusTone(props.paym
     <QuoteSheet :quote="quote" :total-in-cents="payment.amountInCents" :label="t('resultTitle')" />
 
     <div v-if="brand" class="quote-sheet__brand">
-      <span class="quote-sheet__brand-chip">{{ brand }}</span>
+      <CardBrandLogo :brand="brand" />
     </div>
 
     <p class="quote-sheet__payment-ref">
@@ -45,10 +46,7 @@ const tone = computed(() => `quote-sheet__status--${paymentStatusTone(props.paym
 
     <template v-if="payment.threeDsHtml">
       <p class="mark">
-        <svg viewBox="0 0 48 32" width="48" height="32" aria-hidden="true">
-          <circle cx="18" cy="16" r="12" fill="#eb001b" />
-          <circle cx="30" cy="16" r="12" fill="#f79e1b" />
-        </svg>
+        <CardBrandLogo v-if="brand" :brand="brand" />
         {{ t('challenge') }}
       </p>
       <!-- Sin allow-same-origin: el HTML del banco corre en un origen opaco y no ve la tienda. -->

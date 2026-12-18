@@ -36,12 +36,12 @@ const adding = ref(false);
 const quantities = computed(() => quantityOptions(product.value?.availableUnits ?? 0));
 const cartStatus = checkout.status;
 
-async function addToCart() {
-  if (!product.value) return;
+async function addAndGo(routeName: 'cart' | 'checkout') {
+  if (!product.value || adding.value) return;
   adding.value = true;
   const cart = await checkout.add({ productId: product.value.id, quantity: quantity.value });
   adding.value = false;
-  if (cart) await router.push({ name: 'cart' });
+  if (cart) await router.push({ name: routeName });
 }
 
 useImagePreload(() => product.value?.image);
@@ -112,7 +112,7 @@ function stock(item: CatalogProduct): string {
 
         <p class="product-page__desc">{{ product.description }}</p>
 
-        <form class="cart-form product-page__cart" @submit.prevent="addToCart">
+        <form class="cart-form product-page__cart" @submit.prevent="addAndGo('checkout')">
           <div class="product-page__qty">
             <span id="qty-label" class="product-page__qty-label">{{ t('quantity') }}</span>
             <SelectButton
@@ -126,12 +126,22 @@ function stock(item: CatalogProduct): string {
               aria-labelledby="qty-label"
             />
           </div>
-          <Button
-            type="submit"
-            :label="t('addToCart')"
-            :loading="adding"
-            :disabled="adding || isSoldOut(product)"
-          />
+          <div class="product-page__actions">
+            <Button
+              type="submit"
+              :label="t('payWithCard')"
+              icon="pi pi-credit-card"
+              :loading="adding"
+              :disabled="adding || isSoldOut(product)"
+            />
+            <Button
+              type="button"
+              outlined
+              :label="t('addToCart')"
+              :disabled="adding || isSoldOut(product)"
+              @click="addAndGo('cart')"
+            />
+          </div>
           <p
             v-if="cartStatus === 'error'"
             class="product-page__status product-page__status--error"
