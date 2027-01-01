@@ -36,13 +36,13 @@
     ]
   },
   "dependencies": {
-    "@fontsource/roboto": "^5.3.1",
+    "@fontsource/roboto": "^6.0.1",
     "@primeuix/themes": "^2.0.3",
     "primeicons": "^8.1.0",
     "primevue": "^4.5.5",
-    "vue": "^3.5.44",
-    "vue-i18n": "^11.5.2",
-    "vue-router": "^5.7.5",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.7.2",
+    "vue-router": "^5.7.7",
     "vuex": "^4.1.0"
   },
   "devDependencies": {
